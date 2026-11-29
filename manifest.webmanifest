@@ -1,0 +1,1 @@
+{"name": "Мой English", "short_name": "Мой English", "start_url": "./", "scope": "./", "display": "browser", "background_color": "#9a6be0", "theme_color": "#9a6be0", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
