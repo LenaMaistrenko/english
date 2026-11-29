@@ -147,7 +147,8 @@ details summary { cursor: pointer; font-weight: 800; }
     <p class="muted" id="sub"></p>
     <div class="progress" aria-hidden="true"><i id="pbar" style="width:0%"></i></div>
     <p class="small muted" id="ptext"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="report">📤 Отчёт для мамы</button><button type="button" class="btn ghost" id="th-open">📘 Теория: времена</button><button type="button" class="btn ghost" id="tn-open">⏱ Какое это время?</button><button type="button" class="btn ghost" id="st-open">📖 Истории про нас</button><button type="button" class="btn ghost" id="wd-open" hidden>🎀 Гардероб Клуши</button><button type="button" class="btn ghost" id="pl-open">🚀 Проверка уровня</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="report">📤 Отчёт для мамы</button><button type="button" class="btn ghost" id="th-open">📘 Теория: времена</button><button type="button" class="btn ghost" id="tn-open">⏱ Какое это время?</button><button type="button" class="btn ghost" id="st-open">📖 Истории про нас</button><button type="button" class="btn ghost" id="wd-open" hidden>🎀 Гардероб Клуши</button><button type="button" class="btn ghost" id="pl-open">🚀 Проверка уровня</button><button type="button" class="btn ghost" id="sy-open">🔄 Синхронизация</button></div>
+    <div id="sy" class="stack" hidden></div>
     <div id="th" class="stack" hidden></div>
     <div id="tn" class="stack" hidden></div>
     <div id="st" class="stack" hidden></div>
@@ -176,8 +177,51 @@ const sayBtn = t => (canSpeak || TTS) ? `<button type="button" class="say" data-
 if (typeof document !== "undefined") document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b) speak(b.dataset.say); });
 const store = {
   get(k, d) { try { const v = localStorage.getItem(DATA.cfg.key + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(DATA.cfg.key + k, JSON.stringify(v)); } catch (e) {} },
+  set(k, v) { try { localStorage.setItem(DATA.cfg.key + k, JSON.stringify(v)); const at = { cur: "cur-at", outfit: "outfit-at", "kl-food": "kl-at", "kl-fed": "kl-at" }[k]; if (at) localStorage.setItem(DATA.cfg.key + at, JSON.stringify(Date.now())); } catch (e) {} if (this.onset) this.onset(k); },
 };
+/*SYNC-CORE*/
+const SYNC_KEYS = ["cur", "cur-at", "done", "stars", "stats", "wrong", "fixed", "boss", "stories", "outfit", "outfit-at", "kl-food", "kl-fed", "kl-at"];
+/* объединение прогресса двух устройств: ничего пройденного не теряется. first — первое подключение устройства */
+function syncMerge(a, b, first) {
+  a = a || {}; b = b || {};
+  const out = {}, both = (k, f) => { const x = a[k], y = b[k]; if (x === undefined || x === null) { if (y !== undefined && y !== null) out[k] = y; } else if (y === undefined || y === null) out[k] = x; else out[k] = f(x, y); };
+  const union = (x, y, f) => { const r = Object.assign({}, x); for (const k in y) r[k] = k in r ? f(r[k], y[k]) : y[k]; return r; };
+  both("done", (x, y) => union(x, y, p => p));
+  both("stories", (x, y) => union(x, y, p => p));
+  both("boss", (x, y) => union(x, y, Math.max));
+  both("stats", (x, y) => union(x, y, (p, q) => q[1] > p[1] ? q : p));
+  both("fixed", (x, y) => union(x, y, Math.max));
+  both("wrong", (x, y) => union(x, y, Math.max));
+  if (out.wrong) { const w = Object.assign({}, out.wrong); for (const q in w) if (out.fixed && out.fixed[q] >= w[q]) delete w[q]; out.wrong = w; }
+  both("stars", Math.max);
+  const newer = (atKey, keys, fallback) => { const ta = a[atKey] || 0, tb = b[atKey] || 0; keys.forEach(k => both(k, (x, y) => !first && ta && tb ? (tb > ta ? y : x) : fallback(x, y, ta, tb))); both(atKey, Math.max); };
+  newer("cur-at", ["cur"], (x, y) => Math.max(x, y));
+  newer("outfit-at", ["outfit"], (x, y, ta, tb) => tb > ta ? y : x);
+  newer("kl-at", ["kl-food"], (x, y) => Math.max(x, y));
+  newer("kl-at", ["kl-fed"], (x, y) => x || y);
+  return out;
+}
+const syncCanon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, i) => (o[i] = x[i], o), {}) : x);
+const b64enc = s => { let r = ""; new TextEncoder().encode(s).forEach(c => { r += String.fromCharCode(c); }); return btoa(r); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+/* один обмен с GitHub: прочитать → объединить → применить у себя → записать, если изменилось */
+async function syncOnce(o) {
+  for (let i = 0; i < 3; i++) {
+    const r = await o.fetch(o.url, { headers: o.headers, cache: "no-store" });
+    let remote = null, sha;
+    if (r.status === 200) { const j = await r.json(); sha = j.sha; remote = JSON.parse(b64dec(j.content)).data || {}; }
+    else if (r.status !== 404) throw Object.assign(new Error("http " + r.status), { status: r.status });
+    const merged = syncMerge(o.read(), remote, o.first);
+    o.apply(merged);
+    if (remote && syncCanon(syncMerge(remote, merged, false)) === syncCanon(remote) && syncCanon(merged) === syncCanon(remote)) return "same";
+    const body = { message: o.message, content: b64enc(JSON.stringify(Object.assign(o.meta(), { data: merged }), null, 1)) }; if (sha) body.sha = sha;
+    const w = await o.fetch(o.url, { method: "PUT", headers: o.headers, body: JSON.stringify(body), keepalive: body.content.length < 60000 });
+    if (w.ok) return "saved";
+    if (w.status !== 409 && w.status !== 422) throw Object.assign(new Error("http " + w.status), { status: w.status });
+  }
+  throw new Error("conflict");
+}
+/*SYNC-CORE-END*/
 function rng32(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function sshuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function trBase(s) {
@@ -537,7 +581,7 @@ if (typeof document !== "undefined" && DATA) {
   function track(qe, good) {
     const q = qe.dataset.q, info = q && QINFO.get(q); if (!info) return;
     const st = stats[info.tp] || [0, 0]; st[1]++; if (good) st[0]++; stats[info.tp] = st; store.set("stats", stats);
-    if (!good) wrong[q] = Date.now(); else if (qe.dataset.pre === "rv") delete wrong[q];
+    if (!good) wrong[q] = Date.now(); else if (qe.dataset.pre === "rv" && wrong[q]) { delete wrong[q]; const fx = store.get("fixed", {}); fx[q] = Date.now(); store.set("fixed", fx); }
     store.set("wrong", wrong);
   }
   function dueWrong(exclude) {
@@ -1194,6 +1238,58 @@ if (typeof document !== "undefined" && DATA) {
   if (!ST.length) $("st-open").hidden = true;
   header(); show();
   $("report").onclick = sendReport;
+  /* --- синхронизация прогресса через закрытый репозиторий GitHub; ключ вводится на устройстве и в код не попадает --- */
+  (function () {
+    const REPO = "LenaMaistrenko/english-progress", TK = "english-sync-token", KID = C.key.replace(/-$/, "");
+    if (window.claude) { $("sy-open").hidden = true; return; }
+    const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+    const heads = t => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json" });
+    let timer = 0, due = 0, busy = false, again = false, applying = false, status = "", dirty = false;
+    const read = () => { const d = {}; SYNC_KEYS.forEach(k => { const v = store.get(k, undefined); if (v !== undefined) d[k] = v; }); return d; };
+    const fill = (obj, v) => { Object.keys(obj).forEach(k => delete obj[k]); Object.assign(obj, v || {}); };
+    function apply(m) {
+      const before = syncCanon(read());
+      SYNC_KEYS.forEach(k => { if (m[k] !== undefined) ls.set(C.key + k, JSON.stringify(m[k])); });
+      if (syncCanon(read()) === before) return;
+      const started = LS.ok + LS.bad + LS.said.length > 0, was = cur;
+      fill(done, m.done); fill(stats, m.stats); fill(wrong, m.wrong); fill(stDone, m.stories); stars = m.stars || 0;
+      if (m.cur && m.cur !== was && !started) { cur = m.cur; header(); show(); } else { if (started && m.cur !== was) ls.set(C.key + "cur", JSON.stringify(was)); header(); }
+      if (MASCOT) klWear();
+    }
+    const say = t => { status = t; const el = $("sy-status"); if (el) el.textContent = t; };
+    async function run(first) {
+      const t = ls.get(TK); if (!t) return;
+      if (busy) { again = true; return; } busy = true; dirty = false;
+      try {
+        await syncOnce({ fetch: (u, o) => fetch(u, o), url: `https://api.github.com/repos/${REPO}/contents/progress/${KID}.json`, headers: heads(t), first: first || !ls.get(C.key + "synced"), read, apply,
+          message: `${C.name}: прогресс`, meta: () => ({ name: C.name, updated: new Date().toISOString(), total: buildLessons().length, summary: report().split("\n\n📝")[0] }) });
+        ls.set(C.key + "synced", "1"); say("✓ Сохранено " + new Date().toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" }));
+      } catch (e) { dirty = true; say(e.status === 401 || e.status === 403 ? "⚠ Ключ не подходит или закончился — позови маму" : "⚠ Нет связи — сохраню позже"); }
+      busy = false; if (again) { again = false; run(); }
+    }
+    store.onset = k => { if (!SYNC_KEYS.includes(k) || k.endsWith("-at") || !ls.get(TK)) return; dirty = true; const at = Date.now() + (k === "done" ? 1500 : 15000); if (timer && due <= at) return; clearTimeout(timer); due = at; timer = setTimeout(() => { timer = 0; run(); }, at - Date.now()); };
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); else if (dirty) { clearTimeout(timer); timer = 0; run(); } });
+    window.addEventListener("online", () => run());
+    function panel() {
+      const box = $("sy"), on = !!ls.get(TK);
+      box.innerHTML = on ? `<div class="card stack"><b>🔄 Синхронизация включена</b><span class="small muted">Прогресс сам переносится между телефоном и компьютером.</span><span class="small" id="sy-status">${esc(status)}</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="sy-now">Обновить сейчас</button><button type="button" class="btn ghost" id="sy-off">Отключить на этом устройстве</button></div></div>`
+        : `<div class="card stack"><b>🔄 Синхронизация (настраивает мама)</b><span class="small muted">Вставь ключ один раз на каждом устройстве.</span><input type="password" id="sy-key" autocomplete="off" placeholder="github_pat_…" style="width:100%">
+          <div><button type="button" class="btn" id="sy-on">Включить</button></div><span class="small" id="sy-status"></span></div>`;
+      if (on) { $("sy-now").onclick = () => { say("Обновляю…"); run(); }; $("sy-off").onclick = () => { if (confirm("Отключить синхронизацию на этом устройстве?")) { ls.set(TK, ""); ls.set(C.key + "synced", ""); status = ""; panel(); } }; }
+      else $("sy-on").onclick = async () => {
+        const t = $("sy-key").value.trim(); if (!t) return; say("Проверяю…");
+        try {
+          const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: heads(t), cache: "no-store" });
+          if (!r.ok) { say("⚠ Ключ не подходит: нет доступа к english-progress."); return; }
+          if (!(await r.json()).private) { say("⚠ Репозиторий english-progress должен быть закрытым (Private)."); return; }
+        } catch (e) { say("⚠ Нет связи с GitHub."); return; }
+        ls.set(TK, t); panel(); say("Обновляю…"); run(true);
+      };
+    }
+    $("sy-open").onclick = () => { const b = $("sy"); b.hidden = !b.hidden; if (!b.hidden) { panel(); b.scrollIntoView({ block: "start" }); } };
+    run();
+  })();
   (async () => { try { if (window.claude && window.claude.use) { const [t, d, smp] = await Promise.all([window.claude.use("tts"), window.claude.use("dictation"), window.claude.use("sample")]); if (t) TTS = t; if (d) DICT = d; if (smp) SAMPLE = smp; if (t || d) show(); } } catch (e) {} })();
 }
 </script>
