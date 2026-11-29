@@ -180,7 +180,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(DATA.cfg.key + k, JSON.stringify(v)); const at = { cur: "cur-at", outfit: "outfit-at", "kl-food": "kl-at", "kl-fed": "kl-at" }[k]; if (at) localStorage.setItem(DATA.cfg.key + at, JSON.stringify(Date.now())); } catch (e) {} if (this.onset) this.onset(k); },
 };
 /*SYNC-CORE*/
-const SYNC_KEYS = ["cur", "cur-at", "done", "stars", "stats", "wrong", "fixed", "boss", "stories", "outfit", "outfit-at", "kl-food", "kl-fed", "kl-at"];
+const SYNC_KEYS = ["cur", "cur-at", "done", "stars", "stats", "wrong", "fixed", "boss", "stories", "outfit", "outfit-at", "kl-food", "kl-fed", "kl-at", "last"];
 /* объединение прогресса двух устройств: ничего пройденного не теряется. first — первое подключение устройства */
 function syncMerge(a, b, first) {
   a = a || {}; b = b || {};
@@ -195,6 +195,7 @@ function syncMerge(a, b, first) {
   if (out.wrong) { const w = Object.assign({}, out.wrong); for (const q in w) if (out.fixed && out.fixed[q] >= w[q]) delete w[q]; out.wrong = w; }
   both("stars", Math.max);
   const newer = (atKey, keys, fallback) => { const ta = a[atKey] || 0, tb = b[atKey] || 0; keys.forEach(k => both(k, (x, y) => !first && ta && tb ? (tb > ta ? y : x) : fallback(x, y, ta, tb))); both(atKey, Math.max); };
+  both("last", (x, y) => y.t > x.t ? y : x);
   newer("cur-at", ["cur"], (x, y) => Math.max(x, y));
   newer("outfit-at", ["outfit"], (x, y, ta, tb) => tb > ta ? y : x);
   newer("kl-at", ["kl-food"], (x, y) => Math.max(x, y));
@@ -600,7 +601,10 @@ if (typeof document !== "undefined" && DATA) {
       (LS.n && (LS.ok + LS.bad) ? `\n\n📝 Урок ${LS.n}: правильно с первого раза ${LS.ok} из ${LS.ok + LS.bad}` : "") +
       (LS.said.length ? `\n🗣 Что ${C.mode === "kid" ? "сказал" : "сказал"} по-английски:\n` + LS.said.map(x => "— " + x).join("\n") : "");
   }
+  const synced = () => { try { return !window.claude && !!localStorage.getItem("english-sync-token"); } catch (e) { return false; } };
+  const reportBtn = () => { $("report").hidden = synced(); };
   async function sendReport(auto) {
+    if (auto === true && synced()) return;
     const t = (auto ? "🏁 Урок пройден!\n" : "") + report();
     try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     if (auto) return; try { await navigator.clipboard.writeText(t); alert("Отчёт скопирован — вставь его в сообщение маме:\n\n" + t); } catch (e) { alert(t); }
@@ -1157,7 +1161,7 @@ if (typeof document !== "undefined" && DATA) {
     if (L.cloze) $("g-cloze").querySelectorAll(".q").forEach(qe => qe.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       const g = $("cz-" + qe.dataset.gap); if (g) g.textContent = L.cloze.gaps[+qe.dataset.gap - 1][0];
     })));
-    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); addStar(5); cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
+    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); addStar(5); const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     const p = $("prev"); if (p) p.onclick = () => { cur--; store.set("cur", cur); header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
   }
   /* --- тренажёр «Какое это время?» (вне уроков; времена открываются по мере прохождения) --- */
@@ -1262,7 +1266,7 @@ if (typeof document !== "undefined" && DATA) {
       if (busy) { again = true; return; } busy = true; dirty = false;
       try {
         await syncOnce({ fetch: (u, o) => fetch(u, o), url: `https://api.github.com/repos/${REPO}/contents/progress/${KID}.json`, headers: heads(t), first: first || !ls.get(C.key + "synced"), read, apply,
-          message: `${C.name}: прогресс`, meta: () => ({ name: C.name, updated: new Date().toISOString(), total: buildLessons().length, summary: report().split("\n\n📝")[0] }) });
+          message: `${C.name}: прогресс`, meta: () => ({ name: C.name, updated: new Date().toISOString(), total: buildLessons().length, summary: report().split("\n\n📝")[0].split("\n🗣")[0] + (store.get("last", null) ? "\n\n" + store.get("last").text : "") }) });
         ls.set(C.key + "synced", "1"); say("✓ Сохранено " + new Date().toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" }));
       } catch (e) { dirty = true; say(e.status === 401 || e.status === 403 ? "⚠ Ключ не подходит или закончился — позови маму" : "⚠ Нет связи — сохраню позже"); }
       busy = false; if (again) { again = false; run(); }
@@ -1276,7 +1280,7 @@ if (typeof document !== "undefined" && DATA) {
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="sy-now">Обновить сейчас</button><button type="button" class="btn ghost" id="sy-off">Отключить на этом устройстве</button></div></div>`
         : `<div class="card stack"><b>🔄 Синхронизация (настраивает мама)</b><span class="small muted">Вставь ключ один раз на каждом устройстве.</span><input type="password" id="sy-key" autocomplete="off" placeholder="github_pat_…" style="width:100%">
           <div><button type="button" class="btn" id="sy-on">Включить</button></div><span class="small" id="sy-status"></span></div>`;
-      if (on) { $("sy-now").onclick = () => { say("Обновляю…"); run(); }; $("sy-off").onclick = () => { if (confirm("Отключить синхронизацию на этом устройстве?")) { ls.set(TK, ""); ls.set(C.key + "synced", ""); status = ""; panel(); } }; }
+      if (on) { $("sy-now").onclick = () => { say("Обновляю…"); run(); }; $("sy-off").onclick = () => { if (confirm("Отключить синхронизацию на этом устройстве?")) { ls.set(TK, ""); ls.set(C.key + "synced", ""); status = ""; panel(); reportBtn(); } }; }
       else $("sy-on").onclick = async () => {
         const t = $("sy-key").value.trim(); if (!t) return; say("Проверяю…");
         try {
@@ -1284,11 +1288,11 @@ if (typeof document !== "undefined" && DATA) {
           if (!r.ok) { say("⚠ Ключ не подходит: нет доступа к english-progress."); return; }
           if (!(await r.json()).private) { say("⚠ Репозиторий english-progress должен быть закрытым (Private)."); return; }
         } catch (e) { say("⚠ Нет связи с GitHub."); return; }
-        ls.set(TK, t); panel(); say("Обновляю…"); run(true);
+        ls.set(TK, t); panel(); reportBtn(); say("Обновляю…"); run(true);
       };
     }
     $("sy-open").onclick = () => { const b = $("sy"); b.hidden = !b.hidden; if (!b.hidden) { panel(); b.scrollIntoView({ block: "start" }); } };
-    run();
+    reportBtn(); run();
   })();
   (async () => { try { if (window.claude && window.claude.use) { const [t, d, smp] = await Promise.all([window.claude.use("tts"), window.claude.use("dictation"), window.claude.use("sample")]); if (t) TTS = t; if (d) DICT = d; if (smp) SAMPLE = smp; if (t || d) show(); } } catch (e) {} })();
 }
