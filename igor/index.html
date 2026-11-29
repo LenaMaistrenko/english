@@ -571,7 +571,7 @@ if (typeof document !== "undefined" && DATA) {
   const NOAP = { im: "i am", youre: "you are", hes: "he is", shes: "she is", its: "it is", were_: "", theyre: "they are", dont: "do not", doesnt: "does not", didnt: "did not", cant: "can not", wont: "will not", isnt: "is not", arent: "are not", wasnt: "was not", ive: "i have", lets: "let us", thats: "that is", whats: "what is", theres: "there is" };
   const NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
   const TENS = { 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "hundred" };
-  const HOMO = [["to", "two", "too"], ["for", "four"], ["right", "write"], ["their", "there", "theyre"], ["one", "won"], ["know", "no"], ["hear", "here"], ["see", "sea"], ["by", "buy", "bye"], ["eight", "ate"], ["son", "sun"], ["mum", "mom", "ma"], ["colour", "color"], ["favourite", "favorite"], ["grey", "gray"], ["ok", "okay"], ["hi", "hey"], ["igor", "eager", "egor"], ["oleg", "olek", "oh leg"], ["klusha", "clusha"], ["lusha", "lucia"]];
+  const HOMO = [["to", "two", "too", "tu"], ["for", "four", "fore"], ["right", "write"], ["their", "there", "theyre"], ["one", "won", "wan", "juan", "wun"], ["three", "tree"], ["six", "sicks"], ["red", "read"], ["blue", "blew"], ["bear", "bare"], ["meat", "meet"], ["flower", "flour"], ["night", "knight"], ["know", "no"], ["hear", "here"], ["see", "sea"], ["by", "buy", "bye"], ["eight", "ate", "hate"], ["son", "sun"], ["mum", "mom", "ma"], ["colour", "color"], ["favourite", "favorite"], ["grey", "gray"], ["ok", "okay"], ["hi", "hey"], ["igor", "eager", "egor"], ["oleg", "olek", "oh leg"], ["klusha", "clusha"], ["lusha", "lucia"]];
   const HMAP = {}; HOMO.forEach(g => g.forEach(w => { HMAP[w] = g[0]; }));
   function wnorm(x) {
     let t = String(x).toLowerCase().replace(/[’`]/g, "'");
@@ -602,23 +602,53 @@ if (typeof document !== "undefined" && DATA) {
     const a = wnorm(target).split(" ").filter(Boolean), ok = lcsMatch(a, wnorm(heard).split(" ").filter(Boolean));
     return a.map((w, i) => `<span style="padding:1px 5px;border-radius:6px;font-weight:700;background:var(${ok[i] ? "--ok-soft" : "--bad-soft"});color:var(${ok[i] ? "--ok" : "--bad"})">${esc(w)}</span>`).join(" ");
   }
+  /* короткое слово распознавалке «зацепиться не за что»: для него проверяем мягче */
+  function shortScore(t, heard) {
+    const sc = sayScore(t, heard), a = wnorm(t).split(" ").filter(Boolean);
+    if (a.length === 1 && a[0].length >= 3 && wnorm(heard).split(" ").some(w => lev(a[0], w) <= 1)) return 100;
+    return sc;
+  }
+  const phraseFor = t => /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|\w+teen)$/i.test(t) ? "number " + t : "the word is " + t;
+  /* «послушай себя»: запись голоса и сравнение с образцом (когда распознавалка упрямится) */
+  const canRecord = () => !DICT && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  async function selfListen(btn, t, onPlayed) {
+    const label = btn.textContent;
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true }), mr = new MediaRecorder(st), parts = [];
+      mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+      mr.onstop = () => {
+        st.getTracks().forEach(x => x.stop()); btn.disabled = false; btn.textContent = label;
+        const au = new Audio(URL.createObjectURL(new Blob(parts, { type: mr.mimeType })));
+        au.onended = () => { speak(t); onPlayed(); };
+        au.play().catch(() => onPlayed());
+      };
+      btn.disabled = true; btn.textContent = "🔴 Говори!"; mr.start(); setTimeout(() => mr.stop(), wnorm(t).split(" ").length > 2 ? 5000 : 2500);
+    } catch (e) { btn.disabled = false; btn.textContent = "Микрофон для записи не включился"; }
+  }
   function sayGame(box, items) {
     const can = DICT || webRec();
     box.innerHTML = can ? `<p class="small muted" style="margin:0">💡 Говори чуть медленнее и чётко, телефон держи близко, лучше в тишине. Почти правильно — тоже засчитывается.</p>` + items.map((t, i) => `<div class="card stack" data-s="${i}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:1.1rem">${esc(t)}</b>${sayBtn(t)}</div>
-      <div><button type="button" class="btn" data-mic>🎤 Скажи</button></div><div class="res" hidden></div></div>`).join("")
+      ${wnorm(t).split(" ").length === 1 ? `<div class="small muted">Лучше всего скажи так: <b>${esc(phraseFor(t))}</b> ${sayBtn(phraseFor(t))}</div>` : ""}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-mic>🎤 Скажи</button>${canRecord() ? `<button type="button" class="btn ghost" data-self hidden>🎙 Послушать себя</button><button type="button" class="btn ghost" data-okself hidden>✓ Похоже!</button>` : ""}</div><div class="res" hidden></div></div>`).join("")
       : `<p class="muted small">Микрофон работает в браузере Chrome. Здесь просто прочитай вслух 3 раза: ${items.map(esc).join(" · ")}</p>`;
     if (!can) return;
     let active = null;
     box.querySelectorAll("[data-s]").forEach(c => {
       const t = items[+c.dataset.s], btn = c.querySelector("[data-mic]"), res = c.querySelector(".res"), long = wnorm(t).split(" ").length > 2;
       let tries = 0;
+      const need = long ? 3 : 2, self = c.querySelector("[data-self]"), okself = c.querySelector("[data-okself]");
+      if (self) {
+        self.onclick = () => { if (!active) selfListen(self, t, () => { okself.hidden = false; }); };
+        okself.onclick = () => { okself.hidden = true; res.hidden = false; res.innerHTML = `<b style="color:var(--ok)">👍 Молодец, что послушал себя!</b>`; if (!c.dataset.got) { c.dataset.got = 1; lastEl = btn; addStar(1); } };
+      }
       const finish = heard => {
         btn.textContent = "🎤 Скажи ещё раз"; active = null; res.hidden = false; tries++;
         if (!heard) { res.innerHTML = `<span class="muted">Не расслышал 🙉 Нажми и скажи чуть громче, телефон поближе.</span>`; return; }
-        const sc = sayScore(t, heard), pass = sc >= (long ? 70 : 80);
+        const sc = long ? sayScore(t, heard) : shortScore(t, heard), pass = sc >= (long ? 70 : 80);
+        if (self && !pass) self.hidden = false;
         if (pass) { res.innerHTML = `<b style="color:var(--ok)">✓ Отлично! Я услышал: «${esc(heard)}»</b>`; if (!c.dataset.got) { c.dataset.got = 1; lastEl = btn; comboHit(true); addStar(2); } return; }
-        if (tries >= 3 && !c.dataset.got) { c.dataset.got = 1; res.innerHTML = `<b style="color:var(--ok)">👍 Засчитано за старание!</b><div class="small">Я услышал: «${esc(heard)}». Послушай ещё раз ${sayBtn(t)} — у тебя всё получится.</div>`; lastEl = btn; addStar(1); return; }
-        res.innerHTML = `<b style="color:var(--bad)">Почти! Я услышал: «${esc(heard)}»</b><div style="line-height:2">${sayMarks(t, heard)}</div><span class="small muted">Красные слова не расслышал. Послушай ${sayBtn(t)} и скажи ещё раз — медленнее. ${tries === 2 ? "Ещё одна попытка — и засчитаю за старание 😉" : ""}</span>`;
+        if (tries >= need && !c.dataset.got) { c.dataset.got = 1; res.innerHTML = `<b style="color:var(--ok)">👍 Засчитано за старание!</b><div class="small">Я услышал: «${esc(heard)}». Послушай ещё раз ${sayBtn(t)} — у тебя всё получится.</div>`; lastEl = btn; addStar(1); return; }
+        res.innerHTML = `<b style="color:var(--bad)">Почти! Я услышал: «${esc(heard)}»</b><div style="line-height:2">${sayMarks(t, heard)}</div><span class="small muted">Красные слова не расслышал. Послушай ${sayBtn(t)} и скажи ещё раз — медленнее. ${tries === need - 1 ? "Ещё одна попытка — и засчитаю за старание 😉" : ""}</span>`;
         comboHit(false); cheer("bad");
       };
       btn.onclick = () => {
@@ -637,10 +667,10 @@ if (typeof document !== "undefined" && DATA) {
         r.onresult = ev => { for (let k = ev.resultIndex; k < ev.results.length; k++) if (ev.results[k].isFinal) { const alts = [...ev.results[k]].map(x => x.transcript); parts.push(alts); } };
         r.onerror = ev => { err = ev.error; };
         r.onend = () => {
-          c._rec = null;
+          c._rec = null; if (self && err) self.hidden = false;
           if (err === "network" || err === "not-allowed" || err === "service-not-allowed") { btn.textContent = "🎤 Скажи"; active = null; res.hidden = false; res.textContent = err === "network" ? "В этом браузере распознавание не работает — открой в Chrome на телефоне." : "Разреши микрофон для этой страницы (значок замка в адресной строке)."; return; }
           // лучшая комбинация: для каждого куска берём вариант, который больше всего похож на нужную фразу
-          let heard = ""; parts.forEach(alts => { const best = alts.slice().sort((x, y) => sayScore(t, (heard + " " + y).trim()) - sayScore(t, (heard + " " + x).trim()))[0]; heard = (heard + " " + best).trim(); });
+          let heard = ""; parts.forEach(alts => { const f = long ? sayScore : shortScore, best = alts.slice().sort((x, y) => f(t, (heard + " " + y).trim()) - f(t, (heard + " " + x).trim()))[0]; heard = (heard + " " + best).trim(); });
           finish(heard);
         };
         try { r.start(); } catch (e) { btn.textContent = "🎤 Скажи"; active = null; }
