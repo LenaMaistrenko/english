@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Статистика мальчиков</title>
+<title>Статистика английского</title>
 <style>
 body{font-family:system-ui,sans-serif;background:#fffaf3;color:#222;margin:0;padding:16px;line-height:1.5}
 main{max-width:520px;margin:0 auto}.card{background:#fff;border:1px solid #eadfd0;border-radius:14px;padding:14px;margin:12px 0}
@@ -8,7 +8,7 @@ pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}.muted{color:#777;font-size
 input{width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid #ccc;border-radius:10px;margin:8px 0}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:#f06a12;color:#fff;cursor:pointer;margin-right:8px}
 button.ghost{background:#eee;color:#222}
-</style></head><body><main><h1>📊 Статистика мальчиков</h1><div id="box"></div></main>
+</style></head><body><main><h1>📊 Статистика английского</h1><div id="box"></div></main>
 <script>
 const REPO="LenaMaistrenko/english-progress",TK="english-sync-token",$=i=>document.getElementById(i);
 const get=()=>{try{return localStorage.getItem(TK)||""}catch(e){return""}},set=v=>{try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}};
@@ -16,7 +16,7 @@ const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),
 async function card(file,name){
   const d=document.createElement("div");d.className="card";const b=document.createElement("b");b.textContent=name;const p=document.createElement("pre");d.append(b,p);
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/progress/${file}.json`,{headers:{Authorization:"Bearer "+get(),Accept:"application/vnd.github+json"},cache:"no-store"});
-    if(r.status===404)p.textContent="Пока нет данных: открой урок на устройстве ребёнка с включённой синхронизацией.";
+    if(r.status===404)p.textContent="Пока нет данных: открой урок на устройстве с включённой синхронизацией.";
     else if(!r.ok)p.textContent="⚠ Ключ не подходит или закончился.";
     else{const j=JSON.parse(dec((await r.json()).content));p.textContent=j.summary;const s=document.createElement("div");s.className="muted";s.textContent="Обновлено: "+new Date(j.updated).toLocaleString("ru");d.append(s);}
   }catch(e){p.textContent="⚠ Нет связи."}
@@ -25,7 +25,7 @@ async function card(file,name){
 async function show(){
   const box=$("box");
   if(!get()){box.innerHTML='<div class="card">Вставь ключ синхронизации (один раз на этом устройстве).<input type="password" id="k" placeholder="github_pat_…" autocomplete="off"><button id="on">Показать</button></div>';$("on").onclick=()=>{set($("k").value.trim());show()};return}
-  box.textContent="Загружаю…";const cards=[await card("oleg","Олег"),await card("igor","Игорь")];box.textContent="";box.append(...cards);
+  box.textContent="Загружаю…";const cards=[await card("oleg","Олег"),await card("igor","Игорь"),await card("lena","Лена")];box.textContent="";box.append(...cards);
   const r=document.createElement("button");r.textContent="Обновить";r.onclick=show;
   const off=document.createElement("button");off.className="ghost";off.textContent="Забыть ключ";off.onclick=()=>{if(confirm("Забыть ключ на этом устройстве? Синхронизация здесь отключится.")){set("");show()}};
   box.append(r,off);

@@ -412,6 +412,10 @@ svg.pic .dot { fill: var(--accent); }
     <p class="muted small" id="voice-hint">Нажми на голос — услышишь пример. Выбор запоминается.</p>
   </div>
 
+  <div class="section" id="sy-sec">
+    <details class="card"><summary>🔄 Синхронизация между устройствами</summary><div id="sy-box" style="margin-top:10px;display:grid;gap:10px"></div></details>
+  </div>
+
   <div class="section">
     <h2>Разделы</h2>
     <div class="tiles">
@@ -5866,6 +5870,111 @@ route();
 renderProgress();
 if (current === "lessons") lessonsInit();
 if (current === "speak") spInit();
+/* --- синхронизация прогресса через закрытый репозиторий GitHub (ключ вводится на устройстве, в код не попадает) --- */
+/*LSYNC-CORE*/
+const SY_KEY = k => /^(quiz-|lesson2-)/.test(k) || ["phrases-known-v1", "tr-stats", "read-done", "read-idx", "rd-read", "rd-retell", "lesson-wrong", "sp-stats", "iv-history"].includes(k);
+const syCanon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, i) => (o[i] = x[i], o), {}) : x);
+const syEq = (a, b) => syCanon(a) === syCanon(b);
+/* слияние «с оглядкой на прошлый раз» (base): изменения обоих устройств сохраняются, удаления тоже учитываются */
+function syMerge(base, a, b) {
+  if (a === undefined) return base !== undefined && syEq(b, base) ? undefined : b;
+  if (b === undefined) return base !== undefined && syEq(a, base) ? undefined : a;
+  if (syEq(a, b)) return a;
+  if (base !== undefined) { if (syEq(a, base)) return b; if (syEq(b, base)) return a; }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const m = new Map(a.concat(b).map(x => [syCanon(x), x])), A = new Set(a.map(syCanon)), B = new Set(b.map(syCanon));
+    (Array.isArray(base) ? base : []).map(syCanon).forEach(c => { if (!A.has(c) || !B.has(c)) m.delete(c); });
+    const r = [...m.values()];
+    if (r.length && r[0] && r[0].date !== undefined) r.sort((x, y) => String(x.date).localeCompare(String(y.date)));
+    return r;
+  }
+  if (a && b && typeof a === "object" && typeof b === "object") {
+    const o = {}; new Set(Object.keys(a).concat(Object.keys(b))).forEach(k => { const v = syMerge(base ? base[k] : undefined, a[k], b[k]); if (v !== undefined) o[k] = v; }); return o;
+  }
+  if (typeof a === "number" && typeof b === "number") return Math.max(a, b);
+  if (typeof a === "string" && typeof b === "string") return b.length > a.length ? b : a;
+  return a;
+}
+const syEnc = s => { let r = ""; new TextEncoder().encode(s).forEach(c => { r += String.fromCharCode(c); }); return btoa(r); };
+const syDec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+/* один обмен: прочитать → объединить → записать в GitHub; у себя применяем только если mayApply (иначе вернём pending) */
+async function syOnce(o) {
+  for (let i = 0; i < 3; i++) {
+    const r = await o.fetch(o.url, { headers: o.headers, cache: "no-store" });
+    let remote = {}, sha;
+    if (r.status === 200) { const j = await r.json(); sha = j.sha; remote = JSON.parse(syDec(j.content)).data || {}; }
+    else if (r.status !== 404) throw Object.assign(new Error("http " + r.status), { status: r.status });
+    const local = o.read(), merged = syMerge(o.base() || undefined, local, remote) || {};
+    if (!sha || !syEq(merged, remote)) {
+      const body = { message: o.message, content: syEnc(JSON.stringify(Object.assign(o.meta(merged), { data: merged }), null, 1)) }; if (sha) body.sha = sha;
+      const w = await o.fetch(o.url, { method: "PUT", headers: o.headers, body: JSON.stringify(body), keepalive: body.content.length < 60000 });
+      if (!w.ok) { if (w.status === 409 || w.status === 422) continue; throw Object.assign(new Error("http " + w.status), { status: w.status }); }
+    }
+    if (syEq(merged, local)) { o.setBase(merged); return "ok"; }
+    if (!o.mayApply()) return "pending";
+    o.apply(merged); o.setBase(merged); return "applied";
+  }
+  throw new Error("conflict");
+}
+/*LSYNC-CORE-END*/
+(function () {
+  const sec = $("sy-sec"); if (!sec) return;
+  if (window.claude) { sec.hidden = true; return; }
+  const REPO = "LenaMaistrenko/english-progress", TK = "english-sync-token", BASE = "lena-sync-base";
+  const ls = { get: k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+  const heads = t => ({ Authorization: "Bearer " + t, Accept: "application/vnd.github+json" });
+  const keys = () => { try { return Object.keys(localStorage).filter(SY_KEY); } catch (e) { return []; } };
+  const read = () => { const d = {}; keys().forEach(k => { try { d[k] = JSON.parse(localStorage.getItem(k)); } catch (e) {} }); return d; };
+  const apply = m => { keys().forEach(k => { if (!(k in m)) ls.set(k, ""); }); Object.keys(m).forEach(k => ls.set(k, JSON.stringify(m[k]))); };
+  let timer = 0, busy = false, again = false, touched = false, status = "";
+  ["pointerdown", "keydown"].forEach(e => document.addEventListener(e, () => { touched = true; }, { capture: true, once: true }));
+  const say = t => { status = t; const el = $("sy-status"); if (el) el.textContent = t; };
+  function summary(d) {
+    const n = o => Object.keys(o || {}).length, quiz = Object.keys(d).filter(k => k.startsWith("quiz-")).reduce((s, k) => s + (d[k] || []).length, 0);
+    return `Лена · English\n✅ Пройдено уроков: ${n(d["lesson2-done"])} из ${buildLessons().length} (сейчас урок ${d["lesson2-cur"] || 1})\n🎯 Вопросов тестов освоено: ${quiz}\n✍️ Предложений переведено: ${n(d["tr-stats"])}\n🃏 Фраз выучено: ${(d["phrases-known-v1"] || []).length}\n📖 Текстов прочитано: ${n(d["read-done"])}\n🔁 Вопросов на повторение: ${n(d["lesson-wrong"])}`;
+  }
+  function pending() {
+    if ($("sy-bar")) return;
+    const b = document.createElement("button"); b.id = "sy-bar"; b.type = "button"; b.textContent = "🔄 Есть новый прогресс с другого устройства — обновить";
+    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:70px;z-index:999;padding:12px;border-radius:12px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:700;cursor:pointer";
+    b.onclick = () => run(true); document.body.appendChild(b);
+  }
+  async function run(force) {
+    const t = ls.get(TK); if (!t) return;
+    if (busy) { again = true; return; } busy = true;
+    try {
+      const r = await syOnce({ fetch: (u, o) => fetch(u, o), url: `https://api.github.com/repos/${REPO}/contents/progress/lena.json`, headers: heads(t), read, apply,
+        base: () => { try { return JSON.parse(ls.get(BASE) || "null"); } catch (e) { return null; } }, setBase: m => ls.set(BASE, JSON.stringify(m)), mayApply: () => force || !touched,
+        message: "Лена: прогресс", meta: m => ({ name: "Лена", updated: new Date().toISOString(), summary: summary(m) }) });
+      if (r === "applied") { location.reload(); return; }
+      if (r === "pending") pending();
+      say("✓ Сохранено " + new Date().toLocaleTimeString("ru", { hour: "2-digit", minute: "2-digit" }));
+    } catch (e) { say(e.status === 401 || e.status === 403 ? "⚠ Ключ не подходит или закончился" : "⚠ Нет связи — сохраню позже"); }
+    busy = false; if (again) { again = false; run(); }
+  }
+  const plainSet = store.set;
+  store.set = (k, v) => { plainSet(k, v); if (SY_KEY(k) && ls.get(TK) && !timer) timer = setTimeout(() => { timer = 0; run(); }, 15000); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") { clearTimeout(timer); timer = 0; } run(); });
+  window.addEventListener("online", () => run());
+  function panel() {
+    const box = $("sy-box"), on = !!ls.get(TK);
+    box.innerHTML = on ? `<p class="small muted" style="margin:0">Синхронизация включена: прогресс сам переносится между телефоном и компьютером.</p><p class="small" id="sy-status">${status}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="sy-now">Обновить сейчас</button><button type="button" class="btn ghost" id="sy-off">Отключить здесь</button><a class="btn ghost" href="stats/">📊 Статистика</a></div>`
+      : `<p class="small muted" style="margin:0">Вставь ключ один раз на каждом устройстве.</p><input type="password" id="sy-key" autocomplete="off" placeholder="github_pat_…" style="width:100%;box-sizing:border-box;padding:10px;font:inherit">
+        <div><button type="button" class="btn" id="sy-on">Включить</button></div><p class="small" id="sy-status"></p>`;
+    if (on) { $("sy-now").onclick = () => { say("Обновляю…"); run(true); }; $("sy-off").onclick = () => { if (confirm("Отключить синхронизацию на этом устройстве?")) { ls.set(TK, ""); ls.set(BASE, ""); status = ""; panel(); } }; }
+    else $("sy-on").onclick = async () => {
+      const t = $("sy-key").value.trim(); if (!t) return; say("Проверяю…");
+      try {
+        const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: heads(t), cache: "no-store" });
+        if (!r.ok) { say("⚠ Ключ не подходит: нет доступа к english-progress."); return; }
+        if (!(await r.json()).private) { say("⚠ Репозиторий english-progress должен быть закрытым (Private)."); return; }
+      } catch (e) { say("⚠ Нет связи с GitHub."); return; }
+      ls.set(TK, t); ls.set(BASE, ""); panel(); say("Обновляю…"); run(true);
+    };
+  }
+  panel(); run();
+})();
 </script>
 
 </body>
