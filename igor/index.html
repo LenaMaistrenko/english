@@ -123,7 +123,7 @@ details summary { cursor: pointer; font-weight: 800; }
 #mascot.idle svg{animation:wiggle 1.2s ease}@keyframes wiggle{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.fly,.combo,.reveal,#mascot .eye{animation:none!important;transition:none!important;opacity:1;transform:none}}
 
-#mascot .m-sad,#mascot .tear{display:none}#mascot.sad .m-sad,#mascot.sad .tear{display:inline}#mascot.sad .m-happy{display:none}
+.m-sad,.tear{display:none}#mascot.sad .m-sad,#mascot.sad .tear{display:inline}#mascot.sad .m-happy{display:none}
 #mascot.sad .tear{animation:drip 1s ease-in infinite}@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
 #mascot.dance svg{animation:dance 1s ease-in-out 3}
 @keyframes dance{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translate(-8px,-14px) rotate(-12deg)}40%{transform:translate(0,0) rotate(0) scaleX(-1)}60%{transform:translate(8px,-14px) rotate(12deg) scaleX(-1)}80%{transform:translate(0,0) rotate(0)}}
