@@ -633,49 +633,50 @@ if (typeof document !== "undefined" && DATA) {
   }
   /* --- письмо Санте / Деду Морозу (Олена 2026-11-30: желания пораньше — подарки ещё надо купить).
      letter {поле: {t: текст, at: время}} --- */
-  const LT_TO = [["Santa", "🎅 Santa", "Санте"], ["Father Frost", "❄️ Father Frost", "Деду Морозу"]];
   const KID = C.mode === "kid";
   const LT = {
-    about: { title: "Письмо 1: обо мне", min: KID ? 4 : 6, end: "Goodbye! I will write to you again.",
-      f: [["name", "My name is", "имя"], ["age", "I am", "сколько тебе лет: ten years old"], ...(KID
-        ? [["y2", "I like", "что тебе нравится: football, my guinea pigs"], ["y1", "I can", "что ты умеешь: swim, read in English"], ["a1", "My favourite animal is", "любимое животное"], ["a2", "I have got", "кто или что у тебя есть: a brother"]]
-        : [["y2", "I like", "что тебе нравится"], ["a3", "In my free time I", "чем занимаешься в свободное время"], ["a4", "I am good at", "что хорошо получается: playing…, drawing"], ["y1", "This year I have learned", "чему научился"], ["a5", "I am proud of", "чем гордишься"], ["a6", "My favourite subject is", "любимый предмет"]])] },
-    wishes: { title: "Письмо 2: подарки и мечты", min: KID ? 3 : 4, end: "Thank you! Happy New Year!",
-      f: [["w1", "I would like", "первый подарок"], ["w2", "I would also like", "второй подарок"], ["w3", "And I dream about", "мечта"], ["f1", "I wish my family", "пожелание семье: good health"], ...(KID ? [] : [["f2", "Next year I promise to", "обещание на следующий год"]])] } };
-  const LT_WORDS = C.mode === "kid" ? [["Lego", "лего"], ["a toy car", "машинку"], ["a book", "книгу"], ["a game", "игру"], ["a ball", "мяч"], ["a bike", "велосипед"], ["sweets", "сладости"]]
-    : [["headphones", "наушники"], ["a video game", "видеоигру"], ["a keyboard", "клавиатуру"], ["trainers", "кроссовки"], ["a board game", "настольную игру"], ["a book", "книгу"], ["a surprise", "сюрприз"]];
+    about: { title: "Письмо 1: обо мне", min: KID ? 4 : 6, plan: "Расскажи о себе: как тебя зовут, сколько тебе лет, что ты любишь и умеешь.",
+      ex: KID ? "Dear Santa,\nMy name is Klusha. I am a guinea pig. I like apples. I can run fast. I have got a friend.\nGoodbye!\nKlusha"
+        : "Dear Father Frost,\nMy name is Klusha and I am a guinea pig. I live in a cosy cage with my friend Lusha. In my free time I like running around the room. I am good at asking for food. This year I have learned to open the lettuce bag. I am proud of my loud voice.\nGoodbye!\nKlusha" },
+    wishes: { title: "Письмо 2: подарки и мечты", min: KID ? 3 : 4, plan: "Напиши, какие подарки ты хочешь, о чём мечтаешь и что желаешь семье.",
+      ex: KID ? "Dear Santa,\nI would like a big carrot. I also want a new house. I wish Lusha a happy year.\nThank you!\nKlusha"
+        : "Dear Father Frost,\nI would like a mountain of fresh lettuce. I would also love a new wooden house, because my old one has been chewed. I dream about a summer full of green grass. I wish my family a happy and healthy year.\nThank you!\nKlusha" } };
   const ltGet = () => store.get("letter", {});
-  const ltVal = k => ((ltGet()[k] || {}).t || "").trim();
-  const ltSet = (k, t) => { const a = ltGet(); a[k] = { t, at: Date.now() }; store.set("letter", a); a.full = { t: ltFull(), at: Date.now() }; store.set("letter", a); };
-  const ltLines = part => LT[part].f.map(([k, start]) => { let v = ltVal(k).replace(/[.!\s]+$/, ""); if (k[0] === "w") v = v.replace(/^(and )?i (would (also )?like|dream about)\s*/i, ""); if (v.toLowerCase().startsWith(start.toLowerCase())) v = v.slice(start.length).trim(); return v ? `${start} ${v}.` : ""; }).filter(Boolean);
-  function ltText(part) {
-    const name = ltVal("name").replace(/^my name is\s*/i, "").replace(/[.!\s]+$/, "") || C.name;
-    return [`Dear ${ltVal("to") || "Santa"},`, "", ...ltLines(part), "", LT[part].end, name].join("\n");
+  const ltVal = k => (ltGet()[k] || {}).t || "";
+  /* предложение — кусок от 3 слов (приветствие «Dear …» и подпись не считаются) */
+  const ltCount = t => t.split(/[.!?\n]+/).map(x => x.trim()).filter(x => !/^dear\b/i.test(x) && x.split(/\s+/).length >= 3).length;
+  function ltSet(k, t) {
+    const a = ltGet(); a[k] = { t, at: Date.now() };
+    a.full = { t: ["about", "wishes"].filter(p => a[p] && a[p].t.trim()).map(p => `— ${LT[p].title} —\n${a[p].t.trim()}`).join("\n\n"), at: Date.now() };
+    store.set("letter", a);
   }
-  const ltFull = () => ["about", "wishes"].filter(p => ltLines(p).length).map(p => `— ${LT[p].title} —\n${ltText(p)}`).join("\n\n");
   function letterForm(part, box) {
-    const P = LT[part], to = ltVal("to");
-    box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span><b>Напиши не меньше ${P.min} предложений.</b></span><span class="small muted">Напиши или наговори 🎤 по-английски. Не знаешь слово — напиши его по-русски. Ошибиться не страшно!</span>
-      <div><div class="small"><b>Кому пишешь? Выбери:</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${LT_TO.map(([v, label, ru]) => `<button type="button" class="btn ${to === v ? "" : "ghost"}" data-to="${v}">${label} <span class="small">· ${ru}</span></button>`).join("")}</div></div>
-      ${part === "wishes" ? `<div class="small"><b>Слова-подсказки</b> (нажми, чтобы вставить в желание):<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${LT_WORDS.map(([en, ru]) => `<button type="button" class="btn ghost" data-word="${en}" style="padding:4px 10px">${en} <span class="muted">${ru}</span></button>`).join("")}</div></div>` : ""}
-      ${P.f.map(([k, start, hint]) => `<label style="display:grid;gap:4px"><b>${start}…</b><span style="display:flex;gap:8px"><input type="text" data-lk="${k}" value="${esc(ltVal(k))}" placeholder="${hint}" autocomplete="off" style="flex:1;min-width:0;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"><button type="button" class="btn ghost" data-lm="${k}" aria-label="Наговорить">🎤</button></span></label>`).join("")}
-      <p data-lprev style="white-space:pre-line;margin:0;padding:12px 14px;border-radius:12px;background:var(--accent-soft)"></p>
-      <div data-lcnt style="font-weight:800" role="status"></div>
-      <button type="button" class="btn" data-lsend>📤 Отправить письмо маме</button><div class="small" data-lmsg role="status"></div></div>`;
-    const prev = () => { box.querySelector("[data-lprev]").textContent = ltText(part);
-      const n = ltLines(part).length, ok = n >= P.min && !!ltVal("to"), c = box.querySelector("[data-lcnt]"), send = box.querySelector("[data-lsend]");
-      c.textContent = ok ? `✅ Предложений: ${n}. Можно отправлять!` : n >= P.min ? "Выбери, кому пишешь ☝️" : `Предложений: ${n} из ${P.min}`; c.style.color = ok ? "var(--ok)" : ""; send.disabled = !ok; send.style.opacity = ok ? "" : ".5"; };
-    let last = null;
-    box.querySelectorAll("[data-lk]").forEach(i => { i.oninput = () => { ltSet(i.dataset.lk, i.value); prev(); }; i.onfocus = () => { last = i; }; });
-    box.querySelectorAll("[data-to]").forEach(b => b.onclick = () => { ltSet("to", b.dataset.to); box.querySelectorAll("[data-to]").forEach(x => x.classList.toggle("ghost", x !== b)); prev(); });
-    box.querySelectorAll("[data-word]").forEach(b => b.onclick = () => { const wishes = [...box.querySelectorAll('[data-lk^="w"]')], i = last && wishes.includes(last) ? last : wishes.find(x => !x.value) || wishes[wishes.length - 1]; i.value = (i.value ? i.value + " and " : "") + b.dataset.word; i.oninput(); });
-    box.querySelectorAll("[data-lm]").forEach(b => b.onclick = () => { const i = box.querySelector(`[data-lk="${b.dataset.lm}"]`); listenTo(b, t => { i.value = (i.value ? i.value + " " : "") + t.trim(); i.oninput(); }, () => {}, "🎤"); });
-    box.querySelector("[data-lsend]").onclick = async () => {
-      const text = "✉️ Моё письмо\n\n" + ltText(part), msg = box.querySelector("[data-lmsg]");
-      try { if (navigator.share) { await navigator.share({ text }); msg.textContent = "Отправлено! 🎉"; return; } } catch (e) { if (e && e.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(text); msg.textContent = "Письмо скопировано. Вставь его в сообщение маме."; } catch (e) { msg.textContent = "Покажи это письмо маме 😊"; }
+    const P = LT[part];
+    const example = () => {
+      box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span>Сначала прочитай пример. Это письмо Клуши 🐹</span>
+        <div style="display:flex;gap:8px;align-items:flex-start">${sayBtn(P.ex)}<p style="white-space:pre-line;margin:0;flex:1;padding:12px 14px;border-radius:12px;background:var(--accent-soft)">${esc(P.ex)}</p></div>
+        <button type="button" class="btn" data-lgo>Спрятать пример и писать самому ✍️</button></div>`;
+      box.querySelector("[data-lgo]").onclick = write;
     };
-    prev();
+    const write = () => {
+      box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span><b>Напиши своё письмо: не меньше ${P.min} предложений.</b></span><span class="small">${P.plan} Кому писать, реши сам: Санте или Деду Морозу.</span>
+        <span class="small muted">Пиши по-английски. Не знаешь слово — напиши его по-русски. Ошибиться не страшно!</span>
+        <textarea rows="10" data-ltext spellcheck="false" autocomplete="off" placeholder="Dear …" style="font:inherit;line-height:1.6;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"></textarea>
+        <div><button type="button" class="btn ghost" data-lmic>🎤 Наговорить</button></div>
+        <div data-lcnt style="font-weight:800" role="status"></div>
+        <button type="button" class="btn" data-lsend>📤 Отправить письмо маме</button><div class="small" data-lmsg role="status"></div></div>`;
+      const ta = box.querySelector("[data-ltext]"), send = box.querySelector("[data-lsend]"), mic = box.querySelector("[data-lmic]");
+      const check = () => { const n = ltCount(ta.value), ok = n >= P.min, c = box.querySelector("[data-lcnt]"); c.textContent = ok ? `✅ Предложений: ${n}. Можно отправлять!` : `Предложений: ${n} из ${P.min}. В конце каждого ставь точку.`; c.style.color = ok ? "var(--ok)" : ""; send.disabled = !ok; send.style.opacity = ok ? "" : ".5"; };
+      ta.value = ltVal(part); check();
+      ta.oninput = () => { ltSet(part, ta.value); check(); };
+      mic.onclick = () => listenTo(mic, t => { ta.value = (ta.value ? ta.value.replace(/\s*$/, " ") : "") + t.trim().replace(/([^.!?])$/, "$1."); ta.oninput(); }, () => {}, "🎤 Наговорить");
+      send.onclick = async () => {
+        const text = "✉️ Моё письмо\n\n" + ta.value.trim(), msg = box.querySelector("[data-lmsg]");
+        try { if (navigator.share) { await navigator.share({ text }); msg.textContent = "Отправлено! 🎉"; return; } } catch (e) { if (e && e.name === "AbortError") return; }
+        try { await navigator.clipboard.writeText(text); msg.textContent = "Письмо скопировано. Вставь его в сообщение маме."; } catch (e) { msg.textContent = "Покажи это письмо маме 😊"; }
+      };
+    };
+    if (ltVal(part).trim()) write(); else example();
   }
   function wardrobe() {
     const box = $("wd"); if (!box) return;
