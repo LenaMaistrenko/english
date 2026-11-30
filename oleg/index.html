@@ -35,6 +35,28 @@ h2 { font-size: 1.2rem; font-weight: 800; margin: 26px 0 10px; display: flex; ga
 .rule { background: var(--accent-soft); border: 0; }
 .rule b { display: block; font-size: 1.05rem; margin-bottom: 4px; }
 .rule > b { font-size: 1.25rem; font-weight: 900; }
+.st-hide { display: none !important; }
+.stepstart { display: grid; gap: 8px; justify-items: center; text-align: center; margin: 12px 0; }
+.stepstart .st-go { font-size: 1.25rem; padding: 14px 36px; }
+body.stepping .hero { display: none; }
+body.stepping .wrap { padding-bottom: 210px; }
+body.stepping #lesson > h1 { display: none !important; }
+body.stepping #mascot { bottom: 86px; }
+.stepbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 68; background: var(--card); border-top: 2px solid var(--line); padding: 0 12px 12px; }
+.stepbar .st-prog { height: 6px; margin: 0 -12px 10px; background: var(--line); }
+.stepbar .st-prog i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.stepbar .st-row { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+.stepbar .st-n { flex: 1; text-align: center; font-weight: 800; font-size: .9rem; color: var(--muted); }
+.stepbar [data-next] { font-size: 1.1rem; padding: 12px 26px; }
+.stepbar [data-next].ready { animation: stnext .9s ease-in-out infinite; }
+@keyframes stnext { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion:reduce) { .stepbar [data-next].ready { animation: none; outline: 3px solid var(--star); } }
+.fcard { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 26px 16px; border: 3px solid var(--accent); }
+.fc-emo { font-size: 3.6rem; line-height: 1; }
+.fc-ru { font-size: 1.9rem; font-weight: 900; }
+.fc-en { font-size: 1.7rem; font-weight: 900; color: var(--accent); margin: 6px 0 10px; }
+.fc-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.fc-res { display: grid; gap: 4px; justify-items: center; }
 .rt { display: grid; gap: 10px; margin-top: 4px; }
 .rt p { margin: 0; }
 .rt-intro { font-size: 1.05rem; font-weight: 700; }
@@ -1346,6 +1368,8 @@ if (typeof document !== "undefined" && DATA) {
     if (L.words && L.words.length) s.push(H("Новые слова") + `<div class="grid-w">${L.words.map(w => C.mode === "kid"
       ? `<div class="card wcard"><div class="emo">${w[2] || ""}</div><div class="en">${esc(w[0])}</div>${sayBtn(w[0])}<div>${esc(w[1])}</div>${shortOf(w[0]) ? `<div class="short">💬 короче: ${esc(shortOf(w[0]))}</div>` : ""}<div class="ex">${hl(w[3] || "")}</div></div>`
       : `<div class="card wcard"><div class="en">${esc(w[0])}</div>${sayBtn(w[0])}<div>${esc(w[1])}</div>${shortOf(w[0]) ? `<div class="short">💬 informal: ${esc(shortOf(w[0]))}</div>` : ""}<div class="ex">${hl(w[2] || "")}</div></div>`).join("")}</div>`);
+    const cards = cardPool(L);
+    if (cards.length) s.push(H("Карточки: скажи по-английски 🃏") + `<div id="g-cards"></div>`);
     if (L.listen) s.push(H(L.hard && L.listen.some(w => !(L.words || []).includes(w)) ? "Послушай: выбери или напиши ✍️" : "Послушай и выбери") + `<div class="stack" id="g-listen"></div>`);
     if (L.match && L.match.length) s.push(H("Найди пару") + `<div id="g-match"></div>`);
     const sayItems = C.mode === "kid" ? (L.words && L.words.length ? L.words : L.match.slice(0, 3)).map(w => w[0]) : tps.slice(0, 1).flatMap(tp => tp.ex.slice(0, 2).map(e => plain(e[0])));
@@ -1381,6 +1405,7 @@ if (typeof document !== "undefined" && DATA) {
         $("lesson").querySelectorAll(":scope > h2, :scope > .stack, :scope > .card, :scope > div").forEach((el, i) => { if (i > 2) { el.classList.add("reveal"); io.observe(el); } });
       }
     }
+    if (cards.length) cardGame($("g-cards"), cards);
     if (sayItems.length) sayGame($("g-say"), sayItems);
     if (L.read) { rdBind(L.read); if (L.hard && $("rd-vq")) vqBind($("rd-vq"), L.read.q.slice(-2)); }
     if (L.photo) phBind(L.photo);
@@ -1396,6 +1421,110 @@ if (typeof document !== "undefined" && DATA) {
     })));
     $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); advPaid(L.n); addStar(5); const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     const p = $("prev"); if (p) p.onclick = () => { cur--; store.set("cur", cur); header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
+    stepInit(L);
+  }
+  /* --- карточки: русское слово → сказать по-английски --- */
+  function cardPool(L) {
+    const kid = C.mode === "kid", old = (kid ? DATA.topics : DATA.words).slice(Math.max(0, L.w - 9), L.w - 1).flatMap(x => x.words || []);
+    /* сначала слова урока, потом остальные слова недели, плюс 4 из прошлых недель */
+    const week = ((kid ? L.topics[0] : DATA.words[L.w - 1]) || {}).words || [];
+    const rnd = rng32(L.n * 887 + 5), seen = new Set(), uniq = list => list.filter(w => w && w[0] && w[1] && !seen.has(w[0]) && seen.add(w[0]));
+    const now = uniq(sshuffle(L.words || [], rnd).concat(sshuffle(L.match || [], rnd), sshuffle(week, rnd))).slice(0, 8);
+    return sshuffle(now, rnd).concat(uniq(sshuffle(old, rnd)).slice(0, 4)).map(w => [w[0], w[1], kid ? w[2] || "" : ""]);
+  }
+  function cardGame(box, cards) {
+    let queue = cards.slice(), got = 0, rec = null;
+    const can = DICT || webRec();
+    const draw = () => {
+      if (!queue.length) {
+        box.innerHTML = `<div class="card fcard"><div class="fc-emo">🎉</div><b class="fc-ru">Все карточки пройдены!</b><button type="button" class="btn ghost" data-again>Пройти ещё раз</button></div>`;
+        box.querySelector("[data-again]").onclick = () => { queue = sshuffle(cards, rng32(Date.now() % 1e9)); got = 0; draw(); }; return;
+      }
+      const [en, ru, emo] = queue[0]; let paid = false;
+      box.innerHTML = `<div class="card fcard"><span class="small muted">Карточка ${got + 1} из ${cards.length}</span>${emo ? `<div class="fc-emo">${emo}</div>` : ""}<div class="fc-ru">${esc(ru)}</div><span class="muted">Как это по-английски?</span>
+        <div class="fc-btns">${can ? `<button type="button" class="btn" data-mic>🎤 Сказать</button>` : ""}<button type="button" class="btn ghost" data-show>👀 Показать ответ</button></div>
+        <div data-res class="fc-res" role="status"></div></div>`;
+      const res = box.querySelector("[data-res]"), mic = box.querySelector("[data-mic]");
+      const reveal = ok => {
+        box.querySelectorAll("[data-mic],[data-show]").forEach(b => b.hidden = true);
+        res.innerHTML = `${ok ? `<b style="color:var(--ok)">✓ Правильно!</b>` : ""}<div class="fc-en">${esc(en)} ${sayBtn(en)}</div><div class="fc-btns">${ok ? `<button type="button" class="btn" data-ok>Следующая карточка →</button>` : `<button type="button" class="btn" data-ok>✓ Я знал это слово</button><button type="button" class="btn ghost" data-rep>🔁 Повторить позже</button>`}</div>`;
+        res.querySelector("[data-ok]").onclick = () => { queue.shift(); got++; draw(); };
+        const r = res.querySelector("[data-rep]"); if (r) r.onclick = () => { queue.push(queue.shift()); draw(); };
+        speak(en);
+      };
+      box.querySelector("[data-show]").onclick = () => { if (rec) { try { rec.abort(); } catch (e) {} rec = null; } reveal(false); };
+      const heardIt = alts => {
+        const hit = alts.find(h => shortScore(en, h) >= 80);
+        if (hit) { if (!paid) { paid = true; lastEl = mic; comboHit(true); addStar(1); } reveal(true); }
+        else res.innerHTML = alts.length ? `<b style="color:var(--bad)">Я услышал: «${esc(alts[0])}»</b><div class="small muted">Попробуй ещё раз или посмотри ответ.</div>` : `<span class="muted">Не расслышал 🙉 Скажи чуть громче.</span>`;
+      };
+      if (mic) mic.onclick = () => {
+        if (DICT) { let h = ""; listenTo(mic, t => { h += t; }, () => heardIt(h.trim() ? [h.trim()] : []), "🎤 Сказать"); return; }
+        if (rec) { try { rec.stop(); } catch (e) {} return; }
+        const SR = webRec(), r = new SR(); rec = r; let alts = [], err = "";
+        r.lang = store.get("asr-lang", "en-US"); r.interimResults = false; r.maxAlternatives = 5;
+        r.onresult = ev => { alts = [...ev.results[0]].map(x => x.transcript); };
+        r.onerror = ev => { err = ev.error; };
+        r.onend = () => { if (rec !== r) return; rec = null; mic.textContent = "🎤 Сказать"; if (err === "network" || err === "not-allowed") res.textContent = "Микрофон не работает: открой в Chrome и разреши его. Или нажми «Показать ответ»."; else heardIt(alts); };
+        mic.textContent = "👂 Слушаю…"; try { r.start(); } catch (e) { rec = null; mic.textContent = "🎤 Сказать"; }
+      };
+    };
+    draw();
+  }
+  /* --- урок по шагам: одно задание на экран --- */
+  const STEP_SPLIT = ["g-rev", "g-listen", "g-say", "g-quiz", "g-build", "g-tr", "g-old", "g-tn", "g-spell", "g-dict", "g-build2", "g-tr2"];
+  let stepOff = null;
+  function stepInit(L) {
+    if (stepOff) stepOff();
+    const box = $("lesson"), kids = [...box.children], steps = [];
+    const head = kids.slice(0, 2); let sec = null;
+    kids.slice(2).forEach(el => {
+      if (el.matches("h2")) { sec = [el]; steps.push(sec); }
+      else if (el.classList.contains("finish")) { steps.push([el]); sec = null; }
+      else if (sec && !(el.classList.contains("card") && el.textContent.includes("Ещё задания"))) sec.push(el);
+    });
+    const start = document.createElement("div"); start.className = "card stepstart"; head[1].after(start);
+    const rest = () => kids.slice(2);
+    const units = () => steps.flatMap(els => {
+      const c = els.find(e => STEP_SPLIT.includes(e.id)), cards = c ? [...c.children].filter(x => x.classList.contains("card")) : [];
+      return cards.length > 1 ? cards.map((card, k) => ({ els, c, cards, card, sub: `${k + 1} из ${cards.length}` })) : [{ els }];
+    });
+    const saved = () => { const p = store.get("step", {}); return p.n === L.n ? p.i : 0; };
+    const menu = () => {
+      const list = store.get("view", "step") === "list", at = saved(), all = units().length;
+      rest().forEach(e => e.classList.toggle("st-hide", !list));
+      start.innerHTML = `<button type="button" class="btn st-go">${at ? `▶ Продолжить (${at + 1} из ${all})` : "▶ Начать урок"}</button>
+        <span class="small muted">По одному заданию на экран: ответил — дальше.</span>
+        <button type="button" class="btn ghost st-list">${list ? "🙈 Спрятать список" : "📜 Показать всё списком"}</button>`;
+      start.querySelector(".st-list").onclick = () => { store.set("view", list ? "step" : "list"); menu(); };
+      start.querySelector(".st-go").onclick = () => run(Math.min(saved(), units().length - 1));
+    };
+    const run = first => {
+      const U = units(); let i = first;
+      const bar = document.createElement("div"); bar.className = "stepbar";
+      bar.innerHTML = `<div class="st-prog"><i></i></div><div class="st-row"><button type="button" class="btn ghost" data-x aria-label="Закрыть урок">✕</button><button type="button" class="btn ghost" data-back>←</button><span class="st-n"></span><button type="button" class="btn" data-next>Дальше →</button></div>`;
+      document.body.appendChild(bar); document.body.classList.add("stepping");
+      box.querySelectorAll(".reveal").forEach(e => e.classList.add("in"));
+      const next = bar.querySelector("[data-next]");
+      const paint = () => {
+        const u = U[i]; if (typeof LIVE !== "undefined" && LIVE) LIVE.stop();
+        kids.forEach(e => e.classList.add("st-hide")); start.classList.add("st-hide");
+        u.els.forEach(e => e.classList.remove("st-hide"));
+        if (u.cards) u.cards.forEach(c => c.classList.toggle("st-hide", c !== u.card));
+        bar.querySelector(".st-n").textContent = `${i + 1} из ${U.length}${u.sub ? ` · задание ${u.sub}` : ""}`;
+        bar.querySelector(".st-prog i").style.width = Math.round(100 * (i + 1) / U.length) + "%";
+        bar.querySelector("[data-back]").disabled = !i; next.hidden = i === U.length - 1; next.classList.remove("ready");
+        store.set("step", { n: L.n, i }); window.scrollTo(0, 0);
+      };
+      const answered = () => setTimeout(() => { const c = U[i] && U[i].card; if (c && (c.querySelector(".opts button:disabled") || c.querySelector(".res:not([hidden])"))) next.classList.add("ready"); }, 60);
+      box.addEventListener("click", answered);
+      stepOff = () => { box.removeEventListener("click", answered); bar.remove(); document.body.classList.remove("stepping"); kids.concat(start).forEach(e => e.classList.remove("st-hide")); box.querySelectorAll(".st-hide").forEach(e => e.classList.remove("st-hide")); stepOff = null; };
+      bar.querySelector("[data-x]").onclick = () => { stepOff(); menu(); $("lesson").scrollIntoView({ block: "start" }); };
+      bar.querySelector("[data-back]").onclick = () => { if (i) { i--; paint(); } };
+      next.onclick = () => { if (i < U.length - 1) { i++; paint(); } };
+      paint();
+    };
+    menu();
   }
   /* --- тренажёр «Какое это время?» (вне уроков; времена открываются по мере прохождения) --- */
   let tnRound = 0;
