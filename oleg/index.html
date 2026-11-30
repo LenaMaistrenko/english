@@ -552,8 +552,8 @@ if (typeof document !== "undefined" && DATA) {
   const HEAD = ["bow", "cap", "phones", "crown", "santa"];
   const outfitNow = () => { const on = store.get("outfit", null); if (on) return on; const got = OUTFIT.filter(unlocked).map(o => o[0]); const h = got.filter(k => HEAD.includes(k)).pop(); return got.filter(k => !HEAD.includes(k)).concat(h ? [h] : []); };
   function klWear() {
-    const m = $("mascot"); if (!m) return; const on = outfitNow();
-    OUTFIT.forEach(o => { const k = o[0], g = m.querySelector(".acc-" + k); if (g) g.style.display = unlocked(o) && on.includes(k) ? "inline" : "none"; });
+    const on = outfitNow();   // и талисман в углу, и большой зверь во вкладке «Звери»
+    [$("mascot"), $("pets")].filter(Boolean).forEach(m => OUTFIT.forEach(o => m.querySelectorAll(".acc-" + o[0]).forEach(g => { g.style.display = unlocked(o) && on.includes(o[0]) ? "inline" : "none"; })));
   }
   function klNotes() { const m = $("mascot"); if (!m) return; ["🎵", "🎶", "✨", "🎵"].forEach((n, i) => { const e = document.createElement("span"); e.className = "note"; e.textContent = n; e.style.right = 20 + i * 22 + "px"; e.style.animationDelay = i * .25 + "s"; m.appendChild(e); setTimeout(() => e.remove(), 2600); }); }
   function cheer(kind, force) {
@@ -1711,7 +1711,7 @@ if (typeof document !== "undefined" && DATA) {
       <b style="font-size:1.3rem">Сегодня с тобой ${HERO.name} ${HERO.emoji}</b><span class="small muted">Каждый день дежурит новый зверь: Клуша, Альф, Дашка и Луша.</span>
       <span>⭐ ${stars} · ${LEVELS[levelOf(stars)]} · угощений: ${treats()}</span>
       <div class="tb-row" style="justify-content:center"><button type="button" class="btn" data-p="feed">${HERO.food[1]} Покормить</button><button type="button" class="btn ghost" data-p="pet">🤗 Погладить</button><button type="button" class="btn ghost" data-p="dance">💃 Танцуй!</button></div></div>`;
-    $("pets").querySelectorAll(".acc").forEach(g => g.style.display = "none");
+    klWear();
     $("pets").querySelectorAll("[data-p]").forEach(b => b.onclick = () => ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true) })[b.dataset.p]());
     $("wd").hidden = false; wardrobe();
   }
