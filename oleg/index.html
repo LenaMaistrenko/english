@@ -661,6 +661,8 @@ if (typeof document !== "undefined" && DATA) {
     const write = () => {
       box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span><b>Напиши своё письмо: не меньше ${P.min} предложений.</b></span><span class="small">${P.plan} Кому писать, реши сам: Санте или Деду Морозу.</span>
         <span class="small muted">Пиши по-английски. Не знаешь слово — напиши его по-русски. Ошибиться не страшно!</span>
+        <div><button type="button" class="btn ghost" data-lpeek aria-expanded="false">👀 Подсмотреть пример</button></div>
+        <p data-lex hidden style="white-space:pre-line;margin:0;padding:12px 14px;border-radius:12px;background:var(--accent-soft)">${esc(P.ex)}</p>
         <textarea rows="10" data-ltext spellcheck="false" autocomplete="off" placeholder="Dear …" style="font:inherit;line-height:1.6;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"></textarea>
         <div><button type="button" class="btn ghost" data-lmic>🎤 Наговорить</button></div>
         <div data-lcnt style="font-weight:800" role="status"></div>
@@ -668,6 +670,7 @@ if (typeof document !== "undefined" && DATA) {
       const ta = box.querySelector("[data-ltext]"), send = box.querySelector("[data-lsend]"), mic = box.querySelector("[data-lmic]");
       const check = () => { const n = ltCount(ta.value), ok = n >= P.min, c = box.querySelector("[data-lcnt]"); c.textContent = ok ? `✅ Предложений: ${n}. Можно отправлять!` : `Предложений: ${n} из ${P.min}. В конце каждого ставь точку.`; c.style.color = ok ? "var(--ok)" : ""; send.disabled = !ok; send.style.opacity = ok ? "" : ".5"; };
       ta.value = ltVal(part); check();
+      box.querySelector("[data-lpeek]").onclick = e => { const ex = box.querySelector("[data-lex]"); ex.hidden = !ex.hidden; e.currentTarget.textContent = ex.hidden ? "👀 Подсмотреть пример" : "🙈 Спрятать пример"; e.currentTarget.setAttribute("aria-expanded", String(!ex.hidden)); };
       ta.oninput = () => { ltSet(part, ta.value); check(); };
       mic.onclick = () => listenTo(mic, t => { ta.value = (ta.value ? ta.value.replace(/\s*$/, " ") : "") + t.trim().replace(/([^.!?])$/, "$1."); ta.oninput(); }, () => {}, "🎤 Наговорить");
       send.onclick = async () => {
