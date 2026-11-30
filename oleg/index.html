@@ -591,7 +591,18 @@ if (typeof document !== "undefined" && DATA) {
   function advPaid(n) {
     const t = advNow(); if (!MASCOT || t < advDate(1) || t > "2026-12-31") return;
     const a = advGet(); if (a.paid[n]) return; a.paid[n] = t; store.set("adv", a); advButton();
-    if (advReady().length) setTimeout(() => { klBubble("🎄 Окошко ждёт тебя!<br><button type='button' class='btn' data-advgo style='padding:6px 10px;margin-top:6px'>Открыть 🎁</button>", 9000); const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto"; bb.querySelector("[data-advgo]").onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; const d = advReady()[0]; advShow(); $("ad").scrollIntoView({ block: "start" }); const w = $("ad").querySelector(`[data-d="${d}"]`); if (w) w.click(); }; }, 4500);
+    if (advReady().length) setTimeout(advPopup, 2500);
+  }
+  /* большое окно после урока — не исчезает, пока не нажмут кнопку */
+  function advPopup() {
+    if (!advReady().length || $("ad-pop")) return;
+    const d = document.createElement("div"); d.id = "ad-pop"; d.className = "levelup";
+    d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", "Окошко календаря");
+    d.innerHTML = `<div><div class="big">🏆🎄</div><b style="font-size:1.4rem">Урок пройден!</b><p style="margin:8px 0 16px">Молодец, ${esc(C.name)}! Тебя ждёт окошко в календаре.</p>
+      <div style="display:grid;gap:8px"><button type="button" class="btn" data-go style="font-size:1.15rem;padding:12px 18px">Открыть окошко 🎁</button><button type="button" class="btn ghost" data-later>Позже</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector("[data-later]").onclick = () => d.remove();
+    d.querySelector("[data-go]").onclick = () => { d.remove(); const day = advReady()[0]; advShow(); $("ad").scrollIntoView({ block: "start" }); const w = $("ad").querySelector(`[data-d="${day}"]`); if (w) w.click(); };
   }
   function advShow(day) {
     const box = $("ad"), a = advGet(), t = advNow(); box.hidden = false;
