@@ -918,7 +918,8 @@ if (typeof document !== "undefined" && DATA) {
         <p class="read-text" data-rdtext style="margin:0;padding:12px 14px;border-radius:12px;background:var(--accent-soft);line-height:1.8">${esc(r.text)}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-rdmic>🎤 Читать</button><button type="button" class="btn ghost" data-rdclr>Заново</button></div>
         <div class="res" data-rdres hidden></div></div>
-      <div class="card stack" id="rd-retell"><b>🗣 Перескажи своими словами</b><span class="small muted">${C.mode === "kid" ? "Расскажи по-английски 3–5 предложений: кто? где? что случилось? Можно наговорить 🎤 или напечатать." : "Спрячь текст и перескажи 5–7 предложений. Проверка покажет, какие ключевые слова ты использовал."}</span>
+      <div class="card stack" id="rd-retell"><b>🗣 Перескажи своими словами</b><span class="small muted">${C.mode === "kid" ? "Расскажи по-английски 3–5 предложений: кто? где? что случилось? Можно наговорить 🎤 или напечатать." : `Спрячь текст и перескажи ${r.l === "A2" ? "3–4" : r.l === "A2+" ? "4–5" : "5–7"} предложений. Проверка покажет, какие ключевые слова ты использовал.`}</span>
+        ${r.sf ? `<div class="small"><b>Начни так:</b> ${r.sf.map(x => `<i>${esc(x)}</i>`).join(" · ")}</div>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-rdhide>🙈 Спрятать текст</button><button type="button" class="btn ghost" data-rtmic>🎤 Говорить</button></div>
         <textarea rows="4" data-rt placeholder="The story is about…"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-rtchk>Проверить пересказ</button></div>
@@ -971,16 +972,17 @@ if (typeof document !== "undefined" && DATA) {
       rres.hidden = false;
       const keys = [...new Set(r.g.map(g => g[0]).concat((r.text.match(/\b[A-Z][a-z]+\b/g) || []).filter(w => !/^(The|A|An|I|It|He|She|We|They|This|That|There|But|And|So|Then|When|After|Next|In|On|At|My|Our|His|Her|Yes|No|What|Who|How|Why)$/.test(w))))].slice(0, 12);
       const have = norm(txt), got = keys.filter(k => norm(k).split(" ").every(w => have.includes(w.slice(0, Math.max(4, w.length - 2)))));
+      const need = C.mode === "kid" ? 15 : r.l === "A2" ? 15 : r.l === "A2+" ? 25 : 40;
       const nw = norm(txt).split(" ").filter(Boolean).length, pct = keys.length ? Math.round(100 * got.length / keys.length) : 0;
-      let html = `<b style="color:var(${pct >= 50 && nw >= (C.mode === "kid" ? 15 : 40) ? "--ok" : "--muted"})">Ключевые слова: ${got.length} из ${keys.length} · слов в пересказе: ${nw}</b>
+      let html = `<b style="color:var(${pct >= 50 && nw >= need ? "--ok" : "--muted"})">Ключевые слова: ${got.length} из ${keys.length} · слов в пересказе: ${nw}</b>
         <div class="small">${keys.map(k => `<span style="white-space:nowrap">${got.includes(k) ? "✅" : "▫️"} ${esc(k)}</span>`).join(" &nbsp; ")}</div>
-        <span class="small muted">${nw < (C.mode === "kid" ? 15 : 40) ? "Попробуй рассказать подробнее. " : ""}Не хватает слов? Посмотри в текст и попробуй ещё раз. Можно прочитать пересказ маме 😊</span>`;
-      if (pct >= 50 && nw >= (C.mode === "kid" ? 15 : 40) && !R.dataset.got) { R.dataset.got = 1; addStar(3); }
+        <span class="small muted">${nw < need ? "Попробуй рассказать подробнее. " : ""}Не хватает слов? Посмотри в текст и попробуй ещё раз. Можно прочитать пересказ маме 😊</span>`;
+      if (pct >= 50 && nw >= need && !R.dataset.got) { R.dataset.got = 1; addStar(3); }
       rres.innerHTML = html;
       if (SAMPLE) {
         const box = document.createElement("div"); box.className = "small"; box.textContent = "Claude проверяет…"; rres.appendChild(box);
         try {
-          const j = await SAMPLE.json(`You are a kind English teacher for ${C.name}, a ${C.mode === "kid" ? "10-year-old (A2)" : "15-year-old (B2)"} Russian-speaking student. He read this text and retold it (may be from speech recognition — ignore punctuation/capitals).\nTEXT:\n"""${r.text}"""\nRETELLING:\n"""${txt}"""\nReply ONLY with JSON: {"coverage": 0-100, "missed": ["important ideas he missed, IN RUSSIAN, short"], "mistakes": [{"wrong": "...", "right": "...", "why": "IN RUSSIAN, very short, simple"}], "better": "improved version of HIS retelling, simple English at his level", "praise": "one short encouraging sentence IN RUSSIAN"}. At most 4 mistakes.`, { modelTier: "quick" });
+          const j = await SAMPLE.json(`You are a kind English teacher for ${C.name}, a ${C.mode === "kid" ? "10-year-old (A2)" : `school (${r.l} level)`} Russian-speaking student. He read this text and retold it (may be from speech recognition — ignore punctuation/capitals).\nTEXT:\n"""${r.text}"""\nRETELLING:\n"""${txt}"""\nReply ONLY with JSON: {"coverage": 0-100, "missed": ["important ideas he missed, IN RUSSIAN, short"], "mistakes": [{"wrong": "...", "right": "...", "why": "IN RUSSIAN, very short, simple"}], "better": "improved version of HIS retelling, simple English at his level", "praise": "one short encouraging sentence IN RUSSIAN"}. At most 4 mistakes.`, { modelTier: "quick" });
           const m = Array.isArray(j.mistakes) ? j.mistakes : [];
           box.innerHTML = `<b>Claude: пересказано ${+j.coverage || 0}%</b> — ${esc(j.praise || "")}
             ${j.missed && j.missed.length ? `<div>➕ Можно добавить: ${j.missed.map(esc).join("; ")}</div>` : ""}
