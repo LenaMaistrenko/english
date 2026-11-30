@@ -148,6 +148,10 @@ details summary { cursor: pointer; font-weight: 800; }
 #mascot.idle svg{animation:wiggle 1.2s ease}@keyframes wiggle{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.fly,.combo,.reveal,#mascot .eye{animation:none!important;transition:none!important;opacity:1;transform:none}}
 
+#mascot .eye{transform-box:fill-box;transform-origin:center}
+#mascot[data-hero="alf"] svg,#mascot[data-hero="dashka"] svg{width:104px;height:120px;transform-origin:50% 100%}
+#mascot .awake{display:none}#mascot.talk .awake,#mascot.chomp .awake{display:inline}#mascot.talk .asleep,#mascot.chomp .asleep{display:none}
+#mascot[data-hero="dashka"].hop svg{animation-duration:1.8s}#mascot[data-hero="lusha"].idle svg{animation:wob .4s ease 3}
 .m-sad,.tear{display:none}#mascot.sad .m-sad,#mascot.sad .tear{display:inline}#mascot.sad .m-happy{display:none}
 #mascot.sad .tear{animation:drip 1s ease-in infinite}@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(10px);opacity:0}}
 #mascot.dance svg{animation:dance 1s ease-in-out 3}
@@ -478,6 +482,8 @@ if (typeof document !== "undefined" && DATA) {
   const REAL = { good: () => real(Math.random() < .5 ? "wheek1" : "wheek3", .7), done: () => { real("wheek1", .85); setTimeout(() => real("wheek3", .85), 900); }, dance: () => real("wheek3", .8), hungry: () => real("wheek3", .9), pet: () => real("purr", .9), lusha: () => real("wheek1", .45, 1.25) };
   function squeak(kind) {
     if (klMuted()) return;
+    if (kind === "eat" && !HERO.pig) { const c = ac(); if (c) chomp(c.currentTime + .02, 6); return; }
+    if (!HERO.pig && kind !== "lusha") return;   // собака и кошка отвечают голосом, без писка свинки
     if (REAL[kind] && REAL[kind]() !== false) return;
     if (kind === "eat") { const a0 = ac(); if (a0) chomp(a0.currentTime + .02, 6); setTimeout(() => real("wheek1", .7), 1050); return; }
     const a = ac(); if (!a) return; const t = a.currentTime + .02;
@@ -496,7 +502,7 @@ if (typeof document !== "undefined" && DATA) {
     try {
       if (speechSynthesis.speaking) return;
       const vs = speechSynthesis.getVoices(), v = vs.find(x => /en[-_]GB/i.test(x.lang) && /female|google/i.test(x.name)) || vs.find(x => /^en/i.test(x.lang));
-      const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (v) u.voice = v; u.pitch = 1.9; u.rate = 1.08; u.volume = .9; speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (v) u.voice = v; u.pitch = HERO.pitch; u.rate = HERO.rate; u.volume = .9; speechSynthesis.speak(u);
     } catch (e) {}
   }
   const HEAD = ["bow", "cap", "phones", "crown", "santa"];
@@ -509,7 +515,7 @@ if (typeof document !== "undefined" && DATA) {
   function cheer(kind, force) {
     const m = $("mascot"); if (!m) return;
     if (kind === "good" && !force && Date.now() - mLast < 1200) return; mLast = Date.now();
-    const a = CHEER[kind] || CHEER.good, [en, emo] = a[Math.floor(Math.random() * a.length)], t = en.replace("${N}", C.name);
+    const a = HERO.cheer[kind] || HERO.cheer.good, [en, emo] = a[Math.floor(Math.random() * a.length)], t = en.replace("${N}", C.name);
     m.querySelector(".bub").textContent = t + " " + emo;
     const dance = kind === "done" || kind === "dance";
     m.className = "talk " + (kind === "bad" ? "sad" : dance ? "dance" : "hop");
@@ -523,15 +529,11 @@ if (typeof document !== "undefined" && DATA) {
     const cols = ["#f06a12", "#ffd23f", "#3ec46d", "#3b82f6", "#e84393"];
     for (let i = 0; i < 70; i++) { const c = document.createElement("i"); c.className = "confetti"; c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length]; c.style.animationDuration = 1.6 + Math.random() * 1.6 + "s"; c.style.animationDelay = Math.random() * .4 + "s"; document.body.appendChild(c); setTimeout(() => c.remove(), 3800); }
   }
-  if (MASCOT) setInterval(() => { const m = $("mascot"); if (m && !m.className && document.visibilityState === "visible") { m.className = "idle"; setTimeout(() => { if (m.className === "idle") m.className = ""; }, 1300); } }, 9000);
-  if (MASCOT && !$("mascot")) {
-    const m = document.createElement("div"); m.id = "mascot"; m.innerHTML = `<div class="bub"></div>${KLUSHA}<button type="button" class="kl-mute" title="Голос Клуши">${klMuted() ? "🔇" : "🔊"}</button>`; document.body.appendChild(m);
-    klWear();
-    m.querySelector(".kl-mute").onclick = e => { const v = !klMuted(); store.set("kl-mute", v); e.currentTarget.textContent = v ? "🔇" : "🔊"; if (!v) klSay("Hi! I can talk now!"); };
-    m.querySelector("svg").addEventListener("click", () => { squeak("good"); klMenu(); });
-  }
   /* --- тамагочи: еда, поглаживание, Луша в гостях (Олена 2026-11-25) --- */
   const FOOD = [["apple", "🍎", "яблоко"], ["carrot", "🥕", "морковка"], ["cucumber", "🥒", "огурец"], ["lettuce", "🥬", "салат"], ["pepper", "🫑", "перец"], ["banana", "🍌", "банан"], ["strawberry", "🍓", "клубника"], ["grapes", "🍇", "виноград"]];
+  const MENU = { alf: [["bone", "🦴", "косточка"], ["sausage", "🌭", "сосиска"], ["meat", "🥩", "мясо"], ["cheese", "🧀", "сыр"], ["egg", "🥚", "яйцо"], ["carrot", "🥕", "морковка"], ["apple", "🍎", "яблоко"], ["bread", "🍞", "хлеб"]],
+    dashka: [["fish", "🐟", "рыба"], ["milk", "🥛", "молоко"], ["chicken", "🍗", "курица"], ["cheese", "🧀", "сыр"], ["egg", "🥚", "яйцо"], ["meat", "🥩", "мясо"], ["shrimp", "🍤", "креветка"], ["butter", "🧈", "масло"]] };
+  const foodNow = () => MENU[HERO.id] || FOOD;
   const today = () => new Date().toISOString().slice(0, 10);
   const treats = () => store.get("kl-food", 3);
   const setTreats = n => store.set("kl-food", Math.max(0, n));
@@ -543,30 +545,30 @@ if (typeof document !== "undefined" && DATA) {
   function hearts() { const m = $("mascot"); if (!m) return; for (let i = 0; i < 6; i++) { const e = document.createElement("span"); e.className = "note"; e.textContent = ["💖", "💕", "❤️"][i % 3]; e.style.right = 10 + i * 16 + "px"; e.style.animationDelay = i * .12 + "s"; m.appendChild(e); setTimeout(() => e.remove(), 2600); } }
   function klMenu() {
     const n = treats();
-    klBubble(`<div style="display:grid;gap:6px;min-width:170px"><b>${hungry() ? "I'm hungry! 🥺" : "Hi, " + esc(C.name) + "! 🐹"}</b>
-      <button type="button" class="btn" data-k="feed" style="padding:6px 10px">🍎 Покормить (${n})</button>
+    klBubble(`<div style="display:grid;gap:6px;min-width:170px"><b>${hungry() ? "I'm hungry! 🥺" : "Hi, " + esc(C.name) + "! " + HERO.emoji}</b>
+      <button type="button" class="btn" data-k="feed" style="padding:6px 10px">${HERO.food[1]} Покормить (${n})</button>
       <button type="button" class="btn ghost" data-k="pet" style="padding:6px 10px">🤗 Погладить</button>
       <button type="button" class="btn ghost" data-k="dance" style="padding:6px 10px">💃 Танцуй!</button>
-      <button type="button" class="btn ghost" data-k="friend" style="padding:6px 10px">👀 Позвать Лушу</button></div>`, 7000);
+      ${HERO.id === "lusha" ? "" : `<button type="button" class="btn ghost" data-k="friend" style="padding:6px 10px">👀 Позвать Лушу</button>`}</div>`, 7000);
     const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto";
     bb.querySelectorAll("[data-k]").forEach(x => x.onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; clearTimeout(mTimer); ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true), friend: () => lushaVisit(true) })[x.dataset.k](); });
   }
   function feedMenu() {
     const n = treats();
     if (!n) { klBubble(`<b>Угощения закончились 🙈</b><br><span class="small">Пройди урок — получишь ещё 3 🍎</span>`, 3500, "sad"); klSay("Oh no! No more food. Let's do a lesson!"); return; }
-    klBubble(`<div style="min-width:180px"><b>What do you want to give me?</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px">${FOOD.map(([en, emo, ru]) => `<button type="button" data-f="${en}" title="${ru}" style="font-size:1.5rem;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;padding:4px">${emo}</button>`).join("")}</div><span class="small muted">У тебя ${n} 🍎</span></div>`, 9000);
+    klBubble(`<div style="min-width:180px"><b>What do you want to give me?</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px">${foodNow().map(([en, emo, ru]) => `<button type="button" data-f="${en}" title="${ru}" style="font-size:1.5rem;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;padding:4px">${emo}</button>`).join("")}</div><span class="small muted">У тебя ${n} 🍎</span></div>`, 9000);
     const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto";
-    bb.querySelectorAll("[data-f]").forEach(x => x.onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; feed(FOOD.find(f => f[0] === x.dataset.f), x); });
+    bb.querySelectorAll("[data-f]").forEach(x => x.onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; feed(foodNow().find(f => f[0] === x.dataset.f), x); });
   }
   function feed(f, el) {
     const [en, emo, ru] = f; setTreats(treats() - 1); store.set("kl-fed", today());
     const m = $("mascot"), r = el.getBoundingClientRect(), t = m.querySelector("svg").getBoundingClientRect();
     const fl = document.createElement("div"); fl.textContent = emo; fl.style.cssText = `position:fixed;z-index:75;font-size:2rem;left:${r.left}px;top:${r.top}px;transition:all .7s cubic-bezier(.3,.7,.4,1)`; document.body.appendChild(fl);
     requestAnimationFrame(() => { fl.style.left = t.left + 4 + "px"; fl.style.top = t.top + t.height * .45 + "px"; fl.style.transform = "scale(.4)"; fl.style.opacity = ".2"; });
-    setTimeout(() => { fl.remove(); m.className = "chomp"; void m.offsetWidth; squeak("eat"); const phr = [`Yummy! I love ${en === "grapes" ? "grapes" : en + "s"}!`, `Mmm, a ${en}! Thank you!`, `Delicious ${en}! Thank you, ${C.name}!`]; const p = en === "lettuce" ? "Mmm, lettuce! Thank you!" : phr[Math.floor(Math.random() * phr.length)];
+    setTimeout(() => { fl.remove(); m.className = "chomp"; void m.offsetWidth; squeak("eat"); const phr = [`Yummy ${en}! Thank you!`, `Mmm, ${en}! I like it!`, `Delicious! Thank you, ${C.name}!`]; const p = phr[Math.floor(Math.random() * phr.length)];
       setTimeout(() => { klBubble(`${esc(p)} ${emo}<br><span class="small muted">${en} — ${ru}</span>`, 3200); hearts(); klSay(p); }, 700); }, 720);
   }
-  function pet() { klBubble("Wheek wheek! I love you! 💖", 2800); hearts(); squeak("pet"); setTimeout(() => klSay("I love you!"), 1300); }
+  function pet() { klBubble(HERO.pet + " 💖", 2800); hearts(); squeak("pet"); setTimeout(() => klSay(HERO.pet), HERO.pig ? 1300 : 100); }
   const LUSHA = () => KLUSHA.replace('aria-label="Клуша"', 'aria-label="Луша"').replace(/#E4893C/g, "#E9A55F").replace(/#C96A28/g, "#D08A47").replace('fill="#5a3418"', 'fill="#E9A55F"').replace(/<g class="acc[\s\S]*?<\/g>/g, "");
   function lushaVisit(called) {
     if ($("lusha")) return;
@@ -585,6 +587,43 @@ if (typeof document !== "undefined" && DATA) {
   const PETS = [
     { name: "Альф", cls: "alf", say: ["Woof! Let's go! Let's go!", "Walk? Walk! WALK!", "Woof-woof! Run with me!", "I am so happy! Woof!"], pitch: .7, rate: 1.25, svg: `<svg viewBox="0 0 120 120" aria-label="Альф"><path d="M88 92 q26 -4 24 -34" stroke="#d9d6d0" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M88 92 q26 -4 24 -34" stroke="#fbfaf7" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M38 66 q-8 24 -4 44 h52 q10 -30 -12 -48z" fill="#fbfaf7" stroke="#d9d6d0" stroke-width="1.5"/><ellipse cx="78" cy="80" rx="5" ry="4" transform="rotate(20 78 80)" fill="#1b1b1b"/><ellipse cx="70" cy="95" rx="3.5" ry="3" transform="rotate(0 70 95)" fill="#1b1b1b"/><ellipse cx="82" cy="99" rx="4" ry="5" transform="rotate(-30 82 99)" fill="#1b1b1b"/><ellipse cx="43" cy="86" rx="3" ry="4" transform="rotate(10 43 86)" fill="#1b1b1b"/><ellipse cx="72" cy="70" rx="3" ry="3" transform="rotate(0 72 70)" fill="#1b1b1b"/><ellipse cx="50" cy="76" rx="2" ry="2.5" transform="rotate(0 50 76)" fill="#1b1b1b"/><ellipse cx="63" cy="84" rx="2" ry="2" transform="rotate(0 63 84)" fill="#1b1b1b"/><rect x="42" y="88" width="12" height="26" rx="6" fill="#fbfaf7" stroke="#d9d6d0" stroke-width="1.5"/><rect x="60" y="88" width="12" height="26" rx="6" fill="#fbfaf7" stroke="#d9d6d0" stroke-width="1.5"/><ellipse cx="48" cy="98" rx="2" ry="2.5" transform="rotate(0 48 98)" fill="#1b1b1b"/><ellipse cx="66" cy="104" rx="2.2" ry="2" transform="rotate(0 66 104)" fill="#1b1b1b"/><path d="M42 70 q16 9 32 -2" stroke="#c62828" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="57" cy="78" r="4" fill="#ffd23f" stroke="#c99a00"/><ellipse cx="55" cy="43" rx="29" ry="28" fill="#fbfaf7" stroke="#d9d6d0" stroke-width="1.5"/><path d="M31 25 q-22 2 -19 34 q6 12 15 -2 q2 -16 12 -24z" fill="#fbfaf7" stroke="#d9d6d0" stroke-width="1.5"/><ellipse cx="20" cy="43" rx="4" ry="6" transform="rotate(20 20 43)" fill="#1b1b1b"/><ellipse cx="24" cy="31" rx="3" ry="2.5" transform="rotate(0 24 31)" fill="#1b1b1b"/><ellipse cx="18" cy="54" rx="2.5" ry="3" transform="rotate(0 18 54)" fill="#1b1b1b"/><path d="M76 22 q26 0 25 34 q-6 14 -16 0 q-2 -16 -14 -24z" fill="#1b1b1b"/><circle cx="91" cy="50" r="2.5" fill="#fbfaf7"/><ellipse cx="68" cy="38" rx="10" ry="11" fill="#1b1b1b" transform="rotate(-25 68 38)"/><ellipse cx="45" cy="22" rx="2.5" ry="2" transform="rotate(0 45 22)" fill="#1b1b1b"/><ellipse cx="57" cy="19" rx="1.8" ry="1.8" transform="rotate(0 57 19)" fill="#1b1b1b"/><ellipse cx="34" cy="50" rx="2" ry="2.4" transform="rotate(0 34 50)" fill="#1b1b1b"/><ellipse cx="77" cy="56" rx="2.4" ry="2" transform="rotate(0 77 56)" fill="#1b1b1b"/><g class="eye"><circle cx="43" cy="40" r="5" fill="#4a2410"/><circle cx="44.5" cy="38.5" r="1.6" fill="#fff"/><circle cx="67" cy="40" r="6" fill="#fbfaf7"/><circle cx="67" cy="40" r="4.6" fill="#4a2410"/><circle cx="68.5" cy="38.5" r="1.6" fill="#fff"/></g><ellipse cx="55" cy="57" rx="19" ry="13" fill="#fff" stroke="#d9d6d0"/><ellipse cx="42" cy="58" rx="1" ry="1" transform="rotate(0 42 58)" fill="#1b1b1b"/><ellipse cx="45" cy="62" rx="1" ry="1" transform="rotate(0 45 62)" fill="#1b1b1b"/><ellipse cx="67" cy="58" rx="1" ry="1" transform="rotate(0 67 58)" fill="#1b1b1b"/><ellipse cx="64" cy="62" rx="1" ry="1" transform="rotate(0 64 62)" fill="#1b1b1b"/><path d="M50 64 q5 14 11 0z" fill="#f2849a"/><path d="M47 62 q8 7 16 0" stroke="#33211c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M47 49 q8 -5 16 0 q-2 8 -8 9 q-6 -1 -8 -9z" fill="#1a1414"/><ellipse cx="51" cy="54" rx="2.6" ry="1.8" fill="#d8878b"/></svg>` },
     { name: "Дашка", cls: "dashka", say: ["So sleepy… meow.", "Five more minutes…", "Not now. I am resting.", "You do it. I will watch."], pitch: 1.4, rate: .7, hides: true, svg: `<svg viewBox="0 0 120 120" aria-label="Дашка"><path d="M86 104 q28 2 22 -30 q-4 -10 -9 -2 q6 22 -16 20z" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><path d="M35 66 q-18 24 -8 44 q30 10 62 0 q10 -26 -14 -46z" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><ellipse cx="47" cy="109" rx="9" ry="6" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><ellipse cx="68" cy="109" rx="9" ry="6" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><path d="M31 38 L28 6 L53 22z" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><path d="M34 31 L32 13 L47 23z" fill="#f4b6bd"/><path d="M83 38 L90 6 L65 22z" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><path d="M80 31 L85 13 L71 23z" fill="#f4b6bd"/><path d="M58 18 C86 18 90 38 86 48 L94 57 L83 58 L87 67 L74 66 C66 74 50 74 42 66 L29 67 L33 58 L22 57 L30 48 C26 38 30 18 58 18z" fill="#fff" stroke="#cfccd6" stroke-width="1.5"/><path d="M33 27 q10 -11 22 -8 q-3 10 -9 13 q-8 2 -13 -5z" fill="#8f8b93"/><g class="awake"><ellipse cx="44" cy="43" rx="7" ry="7.5" fill="#b9d65a" stroke="#6d7f2e"/><ellipse cx="44" cy="43" rx="2.6" ry="6" fill="#14180a"/><circle cx="46" cy="40" r="1.6" fill="#fff"/><ellipse cx="72" cy="43" rx="7" ry="7.5" fill="#b9d65a" stroke="#6d7f2e"/><ellipse cx="72" cy="43" rx="2.6" ry="6" fill="#14180a"/><circle cx="74" cy="40" r="1.6" fill="#fff"/></g><path class="asleep" d="M37 44 q7 6 14 0 M65 44 q7 6 14 0" stroke="#4d4550" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M54 53 h8 l-4 4.5z" fill="#ec8e9c"/><path d="M58 57 q-2 6 -7 3 M58 57 q2 6 7 3" stroke="#6b5560" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M42 55 L14 51 M42 59 L16 63 M74 55 L102 51 M74 59 L100 63" stroke="#b6b2bd" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>` }];
+  /* --- зверь дня: по очереди Клуша, Альф, Дашка, Луша (1 декабря — Клуша) --- */
+  const petSvg = n => PETS.find(p => p.name === n).svg;
+  const HEROES = [
+    { id: "klusha", name: "Клуша", emoji: "🐹", pig: true, pitch: 1.9, rate: 1.08, hi: "Wheek!", greet: "Let's go!", pet: "Wheek wheek! I love you!", food: ["apple", "🍎"], cheer: CHEER },
+    { id: "alf", name: "Альф", emoji: "🐶", pitch: .7, rate: 1.2, hi: "Woof! Woof!", greet: "Woof! Let's go, let's go!", pet: "Woof! More, more! I love you!", food: ["bone", "🦴"],
+      cheer: { good: [["Woof! Super!", "🎉"], ["Great job, ${N}!", "⭐"], ["Yes! Yes! Yes!", "🐾"], ["Wow! Run, run, you are fast!", "💨"], ["I am so happy! Woof!", "🤩"]],
+        bad: [["Never mind! Run again!", "🐾"], ["Woof! Try again, quick!", "💨"], ["Come on, ${N}! We can do it!", "💪"]],
+        done: [["Lesson complete! Walk time, ${N}!", "🏆"], ["Hooray! Jump with me!", "🐕"]] } },
+    { id: "dashka", name: "Дашка", emoji: "🐱", pitch: 1.4, rate: .75, hi: "Meow…", greet: "Meow… you work, I watch.", pet: "Purr… do not stop. Purr…", food: ["fish", "🐟"],
+      cheer: { good: [["Not bad. Meow.", "😌"], ["Good, ${N}. Now I can sleep.", "😴"], ["Purr… well done.", "🐾"], ["You woke me up. But it was good!", "⭐"]],
+        bad: [["Relax. Try again.", "😌"], ["No hurry. One more time.", "💤"], ["Meow. Think a little.", "🤔"]],
+        done: [["Lesson complete. Finally, a nap!", "🏆"], ["Well done, ${N}. I am proud. Very quietly.", "😻"]] } },
+    { id: "lusha", name: "Луша", emoji: "🐹", pig: true, pitch: 2, rate: .85, hi: "Eek!", greet: "Um… can we try together?", pet: "Oh! That is nice… Thank you!", food: ["cucumber", "🥒"],
+      cheer: { good: [["Wow… you did it!", "🥹"], ["You are so brave, ${N}!", "⭐"], ["Oh! Very good!", "✨"], ["I feel safe with you!", "💖"]],
+        bad: [["It is OK. I am scared too.", "🙈"], ["Do not worry. Try again.", "🥺"], ["We can do it… I think!", "💪"]],
+        done: [["Lesson complete! You are my hero, ${N}!", "🏆"], ["Hooray! I am not scared now!", "💃"]] } } ];
+  const heroIndex = d => ((Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) % 4) + 4) % 4;
+  const HERO = HEROES[heroIndex(new Date())];
+  function heroSvg(h) {
+    if (h.id === "klusha") return KLUSHA;
+    if (h.id === "lusha") return KLUSHA.replace('aria-label="Клуша"', 'aria-label="Луша"').replace(/#E4893C/g, "#E9A55F").replace(/#C96A28/g, "#D08A47").replace('fill="#5a3418"', 'fill="#E9A55F"');
+    /* вещи из гардероба Клуши переносим на голову собаки и кошки; очки, шарф и наушники — свои */
+    const alf = h.id === "alf", acc = KLUSHA.match(/<g class="acc[\s\S]*?<\/g>/g), get = k => acc.find(g => g.includes("acc-" + k + '"'));
+    const move = alf ? "translate(55 20) scale(1.2) translate(-35 -28)" : "translate(58 22) scale(1.15) translate(-35 -28)";
+    const [x1, x2, y, neck] = alf ? [43, 67, 40, 71] : [44, 72, 43, 71];
+    const own = `<g class="acc acc-scarf"><path d="M36 ${neck} q21 14 42 0 l1 8 q-22 15 -44 0z" fill="#e23b3b"/><path d="M68 ${neck + 9} l7 22 l8 -3 l-6 -21z" fill="#c62828"/></g>
+      <g class="acc acc-glasses"><circle cx="${x1}" cy="${y}" r="10" fill="#1d1d1d" opacity=".88"/><circle cx="${x2}" cy="${y}" r="10" fill="#1d1d1d" opacity=".88"/><path d="M${x1 + 9} ${y - 2} L${x2 - 9} ${y - 2}" stroke="#1d1d1d" stroke-width="3"/></g>
+      <g class="acc acc-phones"><path d="M27 42 C22 2 90 2 87 42" stroke="#333" stroke-width="5" fill="none"/><rect x="20" y="34" width="12" height="18" rx="5" fill="#e84393"/><rect x="82" y="34" width="12" height="18" rx="5" fill="#e84393"/></g>`;
+    return petSvg(h.name).replace('viewBox="0 0 120 120"', 'viewBox="0 -18 120 138"').replace("</svg>", own + ["cap", "bow", "santa", "crown"].map(k => `<g transform="${move}">${get(k)}</g>`).join("") + "</svg>");
+  }
+  if (MASCOT) setInterval(() => { const m = $("mascot"); if (m && !m.className && document.visibilityState === "visible") { m.className = "idle"; setTimeout(() => { if (m.className === "idle") m.className = ""; }, 1300); } }, 9000);
+  if (MASCOT && !$("mascot")) {
+    const m = document.createElement("div"); m.id = "mascot"; m.dataset.hero = HERO.id; m.innerHTML = `<div class="bub"></div>${heroSvg(HERO)}<button type="button" class="kl-mute" title="Голос">${klMuted() ? "🔇" : "🔊"}</button>`; document.body.appendChild(m);
+    klWear();
+    m.querySelector(".kl-mute").onclick = e => { const v = !klMuted(); store.set("kl-mute", v); e.currentTarget.textContent = v ? "🔇" : "🔊"; if (!v) klSay("Hi! I can talk now!"); };
+    m.querySelector("svg").addEventListener("click", () => { squeak("good"); if (!HERO.pig) klSay(HERO.hi); klMenu(); });
+  }
   function petsPeek() {
     const hs = [...$("lesson").querySelectorAll(":scope > h2")]; if (!hs.length) return;
     let pick = hs.filter(() => Math.random() < .33); if (!pick.length) pick = [hs[Math.floor(Math.random() * hs.length)]];
@@ -732,7 +771,7 @@ if (typeof document !== "undefined" && DATA) {
   function wardrobe() {
     const box = $("wd"); if (!box) return;
     const on = outfitNow();
-    box.innerHTML = `<div class="card stack"><b>🎀 Гардероб Клуши</b><span class="small muted">За звёзды открываются новые вещи. Нажми, чтобы надеть или снять (на голову — одна вещь). У тебя ⭐ ${stars}.</span>
+    box.innerHTML = `<div class="card stack"><b>🎀 Гардероб зверей (сегодня: ${HERO.name})</b><span class="small muted">За звёзды открываются новые вещи. Нажми, чтобы надеть или снять (на голову — одна вещь). У тебя ⭐ ${stars}.</span>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${OUTFIT.filter(o => o[0] !== "santa" || unlocked(o)).map(o => { const [k, name, need] = o; return unlocked(o)
         ? `<button type="button" class="btn ${on.includes(k) ? "" : "ghost"}" data-wd="${k}">${name}${on.includes(k) ? " ✓" : ""}</button>`
         : `<button type="button" class="btn ghost" disabled style="opacity:.55">🔒 ${name.slice(2)} · ${need} ⭐</button>`; }).join("")}</div></div>`;
@@ -759,9 +798,9 @@ if (typeof document !== "undefined" && DATA) {
   function levelUp(before, after) {
     if (!MASCOT || levelOf(after) <= levelOf(before)) return;
     const d = document.createElement("div"); d.className = "levelup";
-    d.innerHTML = `<div><div class="big">🏅</div><b style="font-size:1.3rem">Новый уровень!</b><p style="margin:8px 0 14px">${LEVELS[levelOf(after)]}<br><span class="small muted">${after} ⭐ — Клуша гордится тобой!</span></p><button type="button" class="btn">Ура! 🎉</button></div>`;
+    d.innerHTML = `<div><div class="big">🏅</div><b style="font-size:1.3rem">Новый уровень!</b><p style="margin:8px 0 14px">${LEVELS[levelOf(after)]}<br><span class="small muted">${after} ⭐ — ${HERO.name} гордится тобой!</span></p><button type="button" class="btn">Ура! 🎉</button></div>`;
     const item = OUTFIT.find(o => before < o[2] && after >= o[2]);
-    if (item) { d.querySelector("p").insertAdjacentHTML("beforeend", `<br><b>Клуше открылся подарок: ${item[1]}!</b>`); const cur = new Set(outfitNow()); if (HEAD.includes(item[0])) HEAD.forEach(h => cur.delete(h)); cur.add(item[0]); store.set("outfit", [...cur]); }
+    if (item) { d.querySelector("p").insertAdjacentHTML("beforeend", `<br><b>Открылся подарок для зверей: ${item[1]}!</b>`); const cur = new Set(outfitNow()); if (HEAD.includes(item[0])) HEAD.forEach(h => cur.delete(h)); cur.add(item[0]); store.set("outfit", [...cur]); }
     document.body.appendChild(d); confetti(); klWear(); cheer("dance"); klSay("New level! You are a star!"); d.querySelector("button").onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); };
   }
   const addStar = k => { const before = stars; stars += k; store.set("stars", stars); const st = $("stars"); st.textContent = "⭐ " + stars; st.classList.remove("bump"); void st.offsetWidth; st.classList.add("bump"); fly("+" + k + " ⭐", lastEl); lastEl = null; if (k < 5) cheer("good"); levelUp(before, stars); };
@@ -1260,7 +1299,7 @@ if (typeof document !== "undefined" && DATA) {
         if (pass) { confetti(); cheer("done"); if (MASCOT && !(prevBest >= Math.ceil(n * .8))) { setTreats(treats() + 5); } LS.said.push(`(контрольная недели ${L.w}) ${ok} из ${n} ✅`); }
         else { cheer("bad"); LS.said.push(`(контрольная недели ${L.w}) ${ok} из ${n} — ещё раз`); }
         box.innerHTML = `<div class="card stack" style="text-align:center"><div style="font-size:3rem">${pass ? "🏆" : "💪"}</div><b style="font-size:1.2rem">${pass ? `Неделя ${L.w} пройдена! ${ok} из ${n}` : h <= 0 ? "Сердечки закончились 💔" : `${ok} из ${n} — нужно ${Math.ceil(n * .8)}`}</b>
-          <span class="muted">${pass ? (MASCOT ? "Клуша дарит тебе медаль, а ты ей +5 🍎!" : "Отлично, двигаемся дальше!") : "Повтори правило выше и попробуй ещё раз — вопросы будут другие."}</span>
+          <span class="muted">${pass ? (MASCOT ? `${HERO.name} дарит тебе медаль, а ты получаешь +5 угощений!` : "Отлично, двигаемся дальше!") : "Повтори правило выше и попробуй ещё раз — вопросы будут другие."}</span>
           <div><button type="button" class="btn ${pass ? "ghost" : ""}" data-again>${pass ? "Пройти ещё раз" : "Ещё раз 🔁"}</button></div></div>`;
         box.querySelector("[data-again]").onclick = start;
       } });
@@ -1334,9 +1373,9 @@ if (typeof document !== "undefined" && DATA) {
     if (MASCOT) {
       petsPeek();
       const m = $("mascot");
-      if (m) { setTimeout(() => { m.querySelector(".bub").textContent = done[L.n] ? `Урок ${L.n} — повторим? 😉` : `Hi, ${C.name}! Урок ${L.n} — let's go! 🐹`; m.className = "talk hop"; clearTimeout(mTimer); mTimer = setTimeout(() => { m.className = ""; }, 2600);
-        if (hungry() && treats() > 0) setTimeout(() => { klBubble("I'm hungry! Can I have an apple, please? 🍎<br><span class='small muted'>Нажми на меня, чтобы покормить</span>", 4500, "hop"); squeak("hungry"); setTimeout(() => klSay("I'm hungry! Can I have an apple, please?"), 900); }, 3200);
-        else if (Math.random() < .2) setTimeout(() => lushaVisit(false), 4000); }, 400); }
+      if (m) { setTimeout(() => { m.querySelector(".bub").textContent = done[L.n] ? `${HERO.name}: урок ${L.n} — повторим? 😉` : `Сегодня с тобой ${HERO.name}! ${HERO.emoji} Урок ${L.n}. ${HERO.greet}`; m.className = "talk hop"; clearTimeout(mTimer); mTimer = setTimeout(() => { m.className = ""; }, 2600);
+        if (hungry() && treats() > 0) setTimeout(() => { klBubble(`I'm hungry! Can I have some ${HERO.food[0]}, please? ${HERO.food[1]}<br><span class="small muted">Нажми на меня, чтобы покормить</span>`, 4500, "hop"); squeak("hungry"); setTimeout(() => klSay(`I'm hungry! Can I have some ${HERO.food[0]}, please?`), 900); }, 3200);
+        else if (HERO.id !== "lusha" && Math.random() < .2) setTimeout(() => lushaVisit(false), 4000); }, 400); }
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
         $("lesson").querySelectorAll(":scope > h2, :scope > .stack, :scope > .card, :scope > div").forEach((el, i) => { if (i > 2) { el.classList.add("reveal"); io.observe(el); } });
