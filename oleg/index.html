@@ -591,7 +591,7 @@ if (typeof document !== "undefined" && DATA) {
   function advPaid(n) {
     const t = advNow(); if (!MASCOT || t < advDate(1) || t > "2026-12-31") return;
     const a = advGet(); if (a.paid[n]) return; a.paid[n] = t; store.set("adv", a); advButton();
-    if (advReady().length) setTimeout(() => { klBubble("🎄 Окошко ждёт тебя!<br><button type='button' class='btn' data-advgo style='padding:6px 10px;margin-top:6px'>Открыть 🎁</button>", 9000); const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto"; bb.querySelector("[data-advgo]").onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; advShow(advReady()[0]); }; }, 4500);
+    if (advReady().length) setTimeout(() => { klBubble("🎄 Окошко ждёт тебя!<br><button type='button' class='btn' data-advgo style='padding:6px 10px;margin-top:6px'>Открыть 🎁</button>", 9000); const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto"; bb.querySelector("[data-advgo]").onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; const d = advReady()[0]; advShow(); $("ad").scrollIntoView({ block: "start" }); const w = $("ad").querySelector(`[data-d="${d}"]`); if (w) w.click(); }; }, 4500);
   }
   function advShow(day) {
     const box = $("ad"), a = advGet(), t = advNow(); box.hidden = false;
