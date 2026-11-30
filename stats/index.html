@@ -19,7 +19,8 @@ async function card(file,name){
     if(r.status===404)p.textContent="Пока нет данных: открой урок на устройстве с включённой синхронизацией.";
     else if(!r.ok)p.textContent="⚠ Ключ не подходит или закончился.";
     else{const j=JSON.parse(dec((await r.json()).content));p.textContent=j.summary;const s=document.createElement("div");s.className="muted";s.textContent="Обновлено: "+new Date(j.updated).toLocaleString("ru");d.append(s);
-      const L=j.data&&j.data.letter&&j.data.letter.full;if(L&&L.t){const h=document.createElement("b"),q=document.createElement("pre");h.textContent="✉️ Письмо";h.style.display="block";h.style.marginTop="10px";q.textContent=L.t;d.append(h,q);}}
+      const L=j.data&&j.data.letter&&j.data.letter.full;if(L&&L.t){const h=document.createElement("b"),q=document.createElement("pre");h.textContent="✉️ Письмо";h.style.display="block";h.style.marginTop="10px";q.textContent=L.t;d.append(h,q);}
+      const M=j.data&&j.data.memory&&j.data.memory.full;if(M&&M.t){const h=document.createElement("b"),q=document.createElement("pre");h.textContent="📷 Воспоминания";h.style.display="block";h.style.marginTop="10px";q.textContent=M.t;d.append(h,q);}}
   }catch(e){p.textContent="⚠ Нет связи."}
   return d;
 }
