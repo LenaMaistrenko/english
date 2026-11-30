@@ -244,6 +244,25 @@ svg.tl text.tag2 { fill: var(--second); font-weight: 700; }
 .rule .big { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 600; color: var(--accent); line-height: 1; }
 .rule ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
 .rule li span { color: var(--muted); font-size: .88rem; display: block; }
+.st-hide { display: none !important; }
+.stepstart { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.stepstart .st-go { font-size: 1.2rem; padding: 14px 36px; }
+body.stepping .nav, body.stepping #theme-btn, body.stepping [data-view="lessons"] > :not(#lesson-card) { display: none !important; }
+body.stepping { padding-bottom: 130px; }
+.stepbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 68; background: var(--card); border-top: 1px solid var(--line); padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.stepbar .st-prog { height: 5px; margin: 0 -12px 10px; background: var(--line); }
+.stepbar .st-prog i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.stepbar .st-row { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
+.stepbar .st-n { flex: 1; text-align: center; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.stepbar .btn:disabled { opacity: .4; }
+.stepbar [data-next].ready { animation: stnext .9s ease-in-out infinite; }
+@keyframes stnext { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion:reduce) { .stepbar [data-next].ready { animation: none; outline: 3px solid var(--second); } }
+.fcard { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 26px 16px; border: 2px solid var(--accent); }
+.fc-ru { font-size: 1.6rem; font-weight: 700; }
+.fc-en { font-size: 1.5rem; font-weight: 700; color: var(--accent); margin: 6px 0 10px; }
+.fc-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.fc-res { display: grid; gap: 4px; justify-items: center; }
 .rt { display: grid; gap: 10px; background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
 .rt p { margin: 0; }
 .rt-title { font-size: 1.15rem; }
@@ -5492,6 +5511,7 @@ function lessonShow() {
     ${due.length ? `<h2>🔁 Работа над ошибками</h2><p class="muted small">Эти вопросы раньше не получились. Ответишь верно — они уйдут из списка.</p><div class="quiz">${rev}</div>` : ""}
     <h2>1. Правило${L.topics.length > 1 ? "а недели" : " дня"}</h2>${rules}
     <h2>2. ${L.kind === "review" ? "Слова недели (повторение)" : "Новые слова"}</h2>${wordsHtml}${words}
+    <h2>🃏 Карточки: скажи по-английски</h2><div id="g-lcards"></div>
     <h2>3. Тест</h2><div class="quiz">${quiz}</div><div class="score" id="lq-score"></div>
     <h2>4. Перевод на английский</h2>${tr}
     ${extra ? `<div class="section" style="gap:12px;padding:0">${extra.replace("<h2>", "<h2>5. ")}</div>` : ""}
@@ -5532,6 +5552,95 @@ function lessonShow() {
     lessonList(); lessonShow(); $("lesson-card").scrollIntoView({ block: "start" });
   };
   const p = $("lesson-prev"); if (p) p.onclick = () => { lessonCur--; store.set("lesson2-cur", lessonCur); lessonList(); lessonShow(); $("lesson-card").scrollIntoView({ block: "start" }); };
+  lessonCards($("g-lcards"), L);
+  lessonSteps(L);
+}
+/* --- карточки: русское слово → сказать по-английски --- */
+function lessonCards(box, L) {
+  const old = buildLessons().slice(Math.max(0, L.n - 41), L.n - 1).flatMap(x => x.words), seen = new Set();
+  const uniq = list => list.map(w => w.it).filter(it => it && it[0] && it[1] && !seen.has(it[0]) && seen.add(it[0]));
+  const cards = uniq(seededShuffle(L.words, rng32(L.n * 887 + 5))).concat(uniq(seededShuffle(old, rng32(L.n * 887 + 6))).slice(0, 5));
+  let queue = cards.slice(), got = 0;
+  const variants = en => plain(en).replace(/\([^)]*\)/g, " ").split(/\s*[\/;]\s*/).map(x => x.replace(/^(to|a|an|the)\s+/i, "").trim()).filter(Boolean);
+  const draw = () => {
+    if (!queue.length) {
+      box.innerHTML = `<div class="card fcard"><div class="fc-ru">🎉 Все карточки пройдены!</div><button type="button" class="btn ghost" data-again>Пройти ещё раз</button></div>`;
+      box.querySelector("[data-again]").onclick = () => { queue = shuffle(cards.slice()); got = 0; draw(); }; return;
+    }
+    const [en, ru] = queue[0];
+    box.innerHTML = `<div class="card fcard"><span class="small muted">Карточка ${got + 1} из ${cards.length}</span><div class="fc-ru">${esc(ru)}</div><span class="muted">Как это по-английски?</span>
+      <div class="fc-btns"><button type="button" class="btn mic" data-mic="lc-heard" hidden>🎤 Сказать</button><button type="button" class="btn ghost" data-show>👀 Показать ответ</button></div>
+      <textarea id="lc-heard" rows="1" hidden></textarea><div data-res class="fc-res" role="status"></div></div>`;
+    const res = box.querySelector("[data-res]"), ta = box.querySelector("#lc-heard");
+    micRefresh(box);
+    const reveal = ok => {
+      if (DICT && DICT.active()) DICT.stop().catch(() => {});
+      box.querySelectorAll(".fc-btns [data-mic], [data-show]").forEach(b => b.style.display = "none");
+      res.innerHTML = `${ok ? `<b style="color:var(--ok)">✓ Правильно!</b>` : ""}<div class="fc-en">${esc(plain(en))} ${sayBtn(plain(en))}</div><div class="fc-btns">${ok ? `<button type="button" class="btn" data-ok>Следующая карточка →</button>` : `<button type="button" class="btn" data-ok>✓ Я знала</button><button type="button" class="btn ghost" data-rep>🔁 Повторить позже</button>`}</div>`;
+      res.querySelector("[data-ok]").onclick = () => { queue.shift(); got++; draw(); };
+      const r = res.querySelector("[data-rep]"); if (r) r.onclick = () => { queue.push(queue.shift()); draw(); };
+      speak(plain(en));
+    };
+    box.querySelector("[data-show]").onclick = () => reveal(false);
+    let done_ = false;
+    ta.addEventListener("input", () => {
+      if (done_) return;
+      if (variants(en).some(v => spCompare(v, ta.value).score >= 80)) { done_ = true; reveal(true); }
+      else res.innerHTML = `<b style="color:var(--bad)">Я услышал: «${esc(ta.value.trim())}»</b><span class="small muted">Попробуй ещё раз или посмотри ответ.</span>`;
+      if (!done_) ta.value = "";
+    });
+  };
+  draw();
+}
+/* --- урок по шагам: одно задание на экран --- */
+let lStepOff = null;
+function lessonSteps(L) {
+  if (lStepOff) lStepOff();
+  const box = $("lesson-card"), kids = [...box.children], head = kids.slice(0, 2), steps = [];
+  let sec = null;
+  kids.slice(2).forEach(el => { if (el.matches("h2") || el.querySelector(":scope > h2")) { sec = [el]; steps.push(sec); } else if (sec) sec.push(el); });
+  const start = document.createElement("div"); start.className = "card stepstart"; head[1].after(start);
+  const units = () => steps.flatMap(els => {
+    const quiz = els.find(e => e.matches(".quiz")), tr = els.filter(e => e.matches(".card.ltr"));
+    const cards = quiz ? [...quiz.querySelectorAll(":scope > .card.q")] : tr;
+    return cards.length > 1 ? cards.map((card, k) => ({ els, cards, card, sub: `${k + 1} из ${cards.length}` })) : [{ els }];
+  });
+  const saved = () => { const p = store.get("lesson-step", {}); return p.n === L.n ? p.i : 0; };
+  const menu = () => {
+    const list = store.get("lesson-view", "step") === "list", at = saved(), all = units().length;
+    kids.slice(2).forEach(e => e.classList.toggle("st-hide", !list));
+    start.innerHTML = `<button type="button" class="btn st-go">${at ? `▶ Продолжить (${at + 1} из ${all})` : "▶ Начать урок"}</button>
+      <span class="small muted">По одному заданию на экран: ответила — дальше.</span>
+      <button type="button" class="btn ghost st-list">${list ? "🙈 Спрятать список" : "📜 Показать всё списком"}</button>`;
+    start.querySelector(".st-list").onclick = () => { store.set("lesson-view", list ? "step" : "list"); menu(); };
+    start.querySelector(".st-go").onclick = () => run(Math.min(saved(), units().length - 1));
+  };
+  const run = first => {
+    const U = units(); let i = first;
+    const bar = document.createElement("div"); bar.className = "stepbar";
+    bar.innerHTML = `<div class="st-prog"><i></i></div><div class="st-row"><button type="button" class="btn ghost" data-x aria-label="Закрыть урок">✕</button><button type="button" class="btn ghost" data-back aria-label="Назад">←</button><span class="st-n"></span><button type="button" class="btn" data-next>Дальше →</button></div>`;
+    document.body.appendChild(bar); document.body.classList.add("stepping");
+    const next = bar.querySelector("[data-next]");
+    const paint = () => {
+      const u = U[i]; if (DICT && DICT.active()) DICT.stop().catch(() => {});
+      kids.forEach(e => e.classList.add("st-hide")); start.classList.add("st-hide");
+      u.els.forEach(e => e.classList.remove("st-hide"));
+      if (u.cards) u.cards.forEach(c => c.classList.toggle("st-hide", c !== u.card));
+      bar.querySelector(".st-n").textContent = `${i + 1} из ${U.length}${u.sub ? ` · задание ${u.sub}` : ""}`;
+      bar.querySelector(".st-prog i").style.width = Math.round(100 * (i + 1) / U.length) + "%";
+      bar.querySelector("[data-back]").disabled = !i; next.hidden = i === U.length - 1; next.classList.remove("ready");
+      store.set("lesson-step", { n: L.n, i }); window.scrollTo(0, 0);
+    };
+    const answered = () => setTimeout(() => { const c = U[i] && U[i].card; if (c && c.querySelector(".opts button:disabled, .tr-res:not([hidden])")) next.classList.add("ready"); }, 60);
+    const leave = () => { if (lStepOff) { lStepOff(); menu(); } };
+    box.addEventListener("click", answered); window.addEventListener("hashchange", leave);
+    lStepOff = () => { box.removeEventListener("click", answered); window.removeEventListener("hashchange", leave); bar.remove(); document.body.classList.remove("stepping"); box.querySelectorAll(".st-hide").forEach(e => e.classList.remove("st-hide")); lStepOff = null; };
+    bar.querySelector("[data-x]").onclick = () => { leave(); box.scrollIntoView({ block: "start" }); };
+    bar.querySelector("[data-back]").onclick = () => { if (i) { i--; paint(); } };
+    next.onclick = () => { if (i < U.length - 1) { i++; paint(); } };
+    paint();
+  };
+  menu();
 }
 let lessonsReady = false;
 function lessonsInit() { if (lessonsReady) return; lessonsReady = true; lessonList(); lessonShow(); }
