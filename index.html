@@ -59,6 +59,17 @@ code, .mono { font-family: var(--f-mono); font-size: .92em; }
 .nav a { flex: none; text-decoration: none; color: var(--muted); font-weight: 700; font-size: .9rem; padding: 7px 12px; border-radius: 99px; white-space: nowrap; }
 .nav a:hover { color: var(--fg); }
 .nav a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.nav-btn { display: none; }
+/* телефон: вместо ленты, которая не влезает, — кнопка и список всех разделов */
+@media (max-width: 720px) {
+  .nav-btn { display: flex; width: 100%; align-items: center; gap: 10px; padding: 12px 16px; border: 0; background: none; color: var(--fg); font: inherit; cursor: pointer; text-align: left; }
+  .nav-btn span { font-size: 1.3rem; line-height: 1; }
+  .nav-btn b { flex: 1; font-size: 1.05rem; color: var(--accent); }
+  .nav-btn i { font-style: normal; font-size: .85rem; color: var(--muted); }
+  .nav .nav-inner { display: none; }
+  .nav.open .nav-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: auto; max-height: 75vh; padding: 4px 12px 14px; }
+  .nav.open a { white-space: normal; text-align: center; padding: 11px 8px; border: 1px solid var(--line); border-radius: 12px; display: grid; align-content: center; }
+}
 
 .wrap { max-width: 960px; margin: 0 auto; padding-block: 28px 72px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -386,6 +397,7 @@ svg.pic .dot { fill: var(--accent); }
 
 <button type="button" id="theme-btn" title="Светлая / тёмная тема" style="position:fixed;left:12px;bottom:12px;z-index:60;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px #0002;font-size:1.2rem;cursor:pointer">🌙</button>
 <nav class="nav" aria-label="Разделы">
+  <button type="button" class="nav-btn" id="nav-btn" aria-expanded="false" aria-controls="nav"><span>☰</span><b id="nav-now">Главная</b><i>все разделы ▾</i></button>
   <div class="nav-inner" id="nav">
     <a href="#home">Главная</a>
     <a href="#lessons">Уроки</a>
@@ -1295,6 +1307,14 @@ function route() {
   if (v === "verbs" && !vItem && vQueue.length === 0) vStart();
 }
 window.addEventListener("hashchange", route);
+{ const nav = document.querySelector(".nav"), btn = $("nav-btn");
+  const set = open => { nav.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); };
+  const label = () => { const a = document.querySelector('#nav a[aria-current="page"]'); if (a) $("nav-now").textContent = a.textContent; };
+  btn.onclick = () => set(!nav.classList.contains("open"));
+  $("nav").addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", e => { if (!nav.contains(e.target)) set(false); });
+  window.addEventListener("hashchange", () => { set(false); label(); });
+  setTimeout(label, 0); }
 
 /* ---------- тест (общий) ---------- */
 /* Банк вопросов: каждый раунд — PER_ROUND случайных, сначала те, на которые ещё не ответила верно.
