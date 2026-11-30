@@ -209,7 +209,6 @@ details summary { cursor: pointer; font-weight: 800; }
 <main class="wrap">
   <div class="hero">
     <h1 id="hello"></h1>
-    <p class="muted" id="sub"></p>
     <div class="progress" aria-hidden="true"><i id="pbar" style="width:0%"></i></div>
     <p class="small muted" id="ptext"></p>
     <div id="tb-read" class="tb-row" data-tab="read"></div>
@@ -1004,7 +1003,6 @@ if (typeof document !== "undefined" && DATA) {
     const Ls = buildLessons(), nd = Object.keys(done).length;
     $("stars").textContent = "⭐ " + stars;
     $("hello").textContent = C.hello;
-    $("sub").textContent = C.sub;
     $("pbar").style.width = Math.round(100 * nd / Ls.length) + "%";
     $("ptext").textContent = `Пройдено уроков: ${nd} из ${Ls.length}`;
     $("weeks").innerHTML = Array.from({ length: C.weeks }, (_, i) => i + 1).map(w => {
@@ -1681,7 +1679,7 @@ if (typeof document !== "undefined" && DATA) {
   })();
 
   /* --- нижнее меню (Олена 2026-11-30) --- */
-  const TAB_OF = { home: ["hello", "sub", "pbar", "ptext", "wk-det", "lesson", "tb-more", "sy", "pl"], cal: ["ad"], cards: ["fc"], read: ["tb-read", "th", "tn", "st"], pets: ["pets", "wd"] };
+  const TAB_OF = { home: ["hello", "pbar", "ptext", "wk-det", "lesson", "tb-more", "sy", "pl"], cal: ["ad"], cards: ["fc"], read: ["tb-read", "th", "tn", "st"], pets: ["pets", "wd"] };
   let tabNow = "home";
   ["report", "pl-open", "sy-open"].forEach(id => $("tb-more").querySelector(".tb-row").appendChild($(id)));
   ["th-open", "tn-open", "st-open"].forEach(id => $("tb-read").appendChild($(id)));
