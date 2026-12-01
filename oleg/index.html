@@ -1044,8 +1044,11 @@ if (typeof document !== "undefined" && DATA) {
     const Ls = buildLessons(), nd = Object.keys(done).length;
     $("stars").textContent = "⭐ " + stars;
     $("hello").textContent = C.hello;
-    $("pbar").style.width = Math.round(100 * nd / Ls.length) + "%";
-    $("ptext").textContent = `Пройдено уроков: ${nd} из ${Ls.length}`;
+    /* этапы по 25 уроков (5 недель): полоска — внутри этапа, кружки — все этапы (Олена 2026-12-01: «350» пугает) */
+    const SZ = 25, ST = Math.ceil(Ls.length / SZ), cs = Math.min(ST - 1, Math.floor(nd / SZ)), dn = nd - cs * SZ, EM = ["🌱", "🐣", "🚲", "🚀", "🏔️", "🌊", "🎯", "🎸", "🛡️", "🧭", "🔭", "⚓", "🏆", "🌟"];
+    $("pbar").style.width = Math.min(100, Math.round(100 * dn / SZ)) + "%";
+    const dots = Array.from({ length: ST }, (_, i) => `<span title="Этап ${i + 1}" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 3px 3px 0;border:2px solid var(--accent);background:${i < cs ? "var(--accent)" : i === cs ? `linear-gradient(90deg,var(--accent) ${Math.round(100 * dn / SZ)}%,transparent ${Math.round(100 * dn / SZ)}%)` : "transparent"};opacity:${i > cs ? .45 : 1}"></span>`).join("");
+    $("ptext").innerHTML = `<b>${EM[cs % EM.length]} Этап ${cs + 1} из ${ST}</b> · пройдено ${dn} из ${SZ} уроков${dn >= SZ ? " 🎉" : ` · осталось ${SZ - dn}`}<br>${dots}<br><span class="muted">Всего пройдено: ${nd}</span>`;
     $("weeks").innerHTML = Array.from({ length: C.weeks }, (_, i) => i + 1).map(w => {
       const ws = Ls.filter(L => L.w === w), tt = C.mode === "kid" ? `${ws[0].topics[0].emoji || ""} ${ws[0].topics[0].t}` : `${ws[0].topics[0].t} · ${ws[1].topics[0].t}`;
       return `<div><div class="wk-h">Неделя ${w} <span>${esc(tt)}</span></div><div class="days">${ws.map(L => `<button type="button" data-l="${L.n}" class="${done[L.n] ? "done" : ""}" aria-pressed="${L.n === cur}">${L.n}${done[L.n] ? "✓" : ""}</button>`).join("")}</div></div>`;
