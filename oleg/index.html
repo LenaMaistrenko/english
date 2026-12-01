@@ -1499,9 +1499,17 @@ if (typeof document !== "undefined" && DATA) {
     return `<div class="card stack"><b>${esc(cz.t)}</b><p class="cloze-text" style="margin:0">${txt}</p></div>
       <div class="stack">${cz.gaps.map((opts, i) => { const order = sshuffle(opts.map((o, j) => j), rng32(L.n * 53 + i)); return `<div class="card q" data-ok="0" data-gap="${i + 1}"><div class="q-text">Пропуск ${i + 1}</div><div class="opts">${order.map(j => `<button type="button" data-j="${j}">${esc(opts[j])}</button>`).join("")}</div></div>`; }).join("")}</div>`;
   }
+  setInterval(() => { if (document.getElementById("early-lock") && new Date().getHours() >= 9) show(); }, 30000);
   function show() {
     if (typeof LIVE !== "undefined" && LIVE) LIVE.stop();
     const L = buildLessons()[cur - 1]; if (!L) return; LS = { ok: 0, bad: 0, said: [], n: L.n };
+    /* Олена 2026-12-01: уроки не раньше 9:00 (мама успевает всё разложить); ссылка с ?unlock — для мамы */
+    if (new Date().getHours() < 9 && !/[?&#]unlock/.test(location.href)) {
+      document.body.classList.remove("stepping");
+      $("lesson").innerHTML = `<div class="card stack" id="early-lock" style="text-align:center;margin-top:28px"><div style="font-size:3.2rem">⏰</div><b style="font-size:1.5rem">9:00</b></div>`;
+      if (MASCOT) { setTimeout(() => { klBubble("Zzz… Lessons start at nine! ⏰", 6000, "hop"); klSay("Too early! Lessons start at nine o'clock!"); }, 700); }
+      return;
+    }
     /* Олена 2026-12-01: не больше одного НОВОГО урока в день (ссылка с ?unlock — для мамы) */
     if (!/[?&#]unlock/.test(location.href) && !done[L.n]) {
       const nd = store.get("newday", null), lk = store.get("last", null), today0 = localDay();
