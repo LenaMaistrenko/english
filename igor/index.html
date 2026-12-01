@@ -26,6 +26,33 @@
 .say .ico { width: 1.1em; height: 1.1em; }
 .stars .ico { fill: currentColor; stroke: none; }
 #mascot .kl-mute svg { width: 15px; height: 15px; filter: none; color: #222; pointer-events: none; cursor: default; }
+/* ===== тема «HEV» (Half-Life) — пробная, только Игорь, включается ссылкой ?hev ===== */
+:root[data-kid="igor"][data-theme="hev"] { --f: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; --bg: #090806; --card: #100d08; --fg: #ffc233; --muted: #b98200; --line: #6e4a00; --accent: #ffb000; --accent-soft: #1d1405; --accent-fg: #090806;
+  --ok: #9cff6a; --ok-soft: #14260e; --bad: #ff5544; --bad-soft: #2b0f0c; --star: #ffb000; --hl: #3a2800; color-scheme: dark; }
+:root[data-kid="igor"][data-theme="hev"] body { background: radial-gradient(ellipse at 50% -10%, #2a1b00 0%, #090806 55%); text-transform: none; }
+:root[data-kid="igor"][data-theme="hev"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; background: repeating-linear-gradient(0deg, #ffb00008 0 1px, transparent 1px 3px); }
+:root[data-kid="igor"][data-theme="hev"] .top { background: #090806; border-bottom: 1px solid #6e4a00; }
+:root[data-kid="igor"][data-theme="hev"] .top b { text-transform: uppercase; letter-spacing: .12em; color: #ffb000; font-size: .95rem; }
+:root[data-kid="igor"][data-theme="hev"] .top b::before { content: "λ"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border: 2px solid #ffb000; border-radius: 50%; font-size: 1rem; font-weight: 700; letter-spacing: 0; box-shadow: 0 0 10px #ffb00066; }
+:root[data-kid="igor"][data-theme="hev"] h1, :root[data-kid="igor"][data-theme="hev"] h2 { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: #ffb000; text-shadow: 0 0 12px #ffb00055; }
+:root[data-kid="igor"][data-theme="hev"] h1 { font-size: 1.5rem; }
+:root[data-kid="igor"][data-theme="hev"] .card { border-radius: 2px; border: 1px solid #6e4a00; background: linear-gradient(180deg, #130f08, #0d0a06); box-shadow: inset 0 0 0 3px #090806, inset 0 0 0 4px #2f2000; }
+:root[data-kid="igor"][data-theme="hev"] .rule { background: #1d1405; }
+:root[data-kid="igor"][data-theme="hev"] .btn { background: #ffb000; color: #090806; border: 1.5px solid #ffb000; border-radius: 2px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: .92rem; box-shadow: 0 0 14px #ffb00044; }
+:root[data-kid="igor"][data-theme="hev"] .btn.ghost { background: transparent; color: #ffb000; box-shadow: none; }
+:root[data-kid="igor"][data-theme="hev"] .progress { height: 12px; border-radius: 0; background: #1d1405; border: 1px solid #6e4a00; }
+:root[data-kid="igor"][data-theme="hev"] .progress i { border-radius: 0; background: repeating-linear-gradient(90deg, #ffb000 0 8px, transparent 8px 10px); }
+:root[data-kid="igor"][data-theme="hev"] .stars { color: #ffb000; font-weight: 700; letter-spacing: .05em; }
+:root[data-kid="igor"][data-theme="hev"] .tabbar { background: #090806; border-top: 1px solid #6e4a00; }
+:root[data-kid="igor"][data-theme="hev"] .tabbar button { color: #b98200; text-transform: uppercase; letter-spacing: .06em; font-size: .62rem; font-weight: 700; }
+:root[data-kid="igor"][data-theme="hev"] .tabbar button[aria-current="page"] { color: #ffb000; background: #1d1405; box-shadow: inset 0 2px 0 #ffb000; text-shadow: 0 0 8px #ffb00088; }
+:root[data-kid="igor"][data-theme="hev"] .stepbar { background: #090806; border-top: 1px solid #6e4a00; }
+:root[data-kid="igor"][data-theme="hev"] .stepbar .st-prog i { background: #ffb000; }
+:root[data-kid="igor"][data-theme="hev"] .hm i, :root[data-kid="igor"][data-theme="hev"] .pr-leg i { background: #1d1405; border-radius: 1px; }
+:root[data-kid="igor"][data-theme="hev"] .hm1 { background: #5c3d00 !important; } :root[data-kid="igor"][data-theme="hev"] .hm2 { background: #b57a00 !important; } :root[data-kid="igor"][data-theme="hev"] .hm3 { background: #ffb000 !important; box-shadow: 0 0 6px #ffb00088; }
+:root[data-kid="igor"][data-theme="hev"] .pr-stats span { color: #ffb000; font-size: 1.9rem; text-shadow: 0 0 10px #ffb00066; }
+:root[data-kid="igor"][data-theme="hev"] .pr-bar i { background: #b57a00; } :root[data-kid="igor"][data-theme="hev"] .pr-bar i.ok { background: #ffb000; } :root[data-kid="igor"][data-theme="hev"] .pr-bar i.bad { background: #ff5544; }
+:root[data-kid="igor"][data-theme="hev"] #theme-btn { color: #ffb000; }
 .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 .hm { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); grid-template-columns: repeat(20, 1fr); gap: 3px; }
 .hm i, .pr-leg i { display: block; aspect-ratio: 1; border-radius: 3px; background: #ebedf0; } .pr-leg i { width: 12px; aspect-ratio: 1; }
@@ -291,7 +318,7 @@ details summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion:reduce){#lusha.in svg{animation:none}}
 </style>
 <script>if(document.documentElement.dataset.kid==="oleg"){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Rubik:wght@700;800&display=swap";document.head.appendChild(l)}</script>
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("kids-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
+<script>try{document.documentElement.dataset.theme=/[?&#]hev/.test(location.href)?"hev":(localStorage.getItem("kids-theme")||"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
 <div class="top"><div class="top-in"><b>English · Igor</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Light / dark" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px;color:var(--fg)"><svg class='ico' viewBox='0 0 24 24' aria-hidden='true'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg></button><span class="stars" id="stars">⭐ 0</span></span></div></div>
 <main class="wrap">
