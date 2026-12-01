@@ -1958,7 +1958,7 @@ const draw=t=>{b.innerHTML=ICN[t]||"";b.title=t==="light"?"Theme: light":t==="da
 draw(root.dataset.theme||"light");
 b.onclick=()=>{const n=TH[(TH.indexOf(root.dataset.theme)+1)%TH.length];root.dataset.theme=n;draw(n);try{localStorage.setItem("kids-theme",n)}catch(e){}};
 /* подсказка Игорю: попробовать тему HEV (один раз, пока не заметит) */
-try{if(root.dataset.kid==="igor"&&root.dataset.theme!=="hev"&&!localStorage.getItem("igor-hevhint")){setTimeout(()=>{if(document.getElementById("hev-hint"))return;const h=document.createElement("button");h.type="button";h.id="hev-hint";h.textContent="New theme: HEV — tap to try";document.body.appendChild(h);b.classList.add("pulse");
-const off=()=>{h.remove();b.classList.remove("pulse");try{localStorage.setItem("igor-hevhint","1")}catch(e){}};const to=setTimeout(off,12000);
-h.onclick=()=>{clearTimeout(to);root.dataset.theme="hev";draw("hev");try{localStorage.setItem("kids-theme","hev")}catch(e){}off()};b.addEventListener("click",()=>{clearTimeout(to);off()},{once:true})},2500)}}catch(e){}})()</script></body>
+try{if(root.dataset.kid==="igor"&&root.dataset.theme!=="hev"&&!localStorage.getItem("igor-hevhint")){setTimeout(()=>{if(document.getElementById("hev-hint"))return;const h=document.createElement("button");h.type="button";h.id="hev-hint";h.textContent="Mum asks: try the 3 themes and pick your favourite — tap";document.body.appendChild(h);b.classList.add("pulse");
+const off=()=>{h.remove();b.classList.remove("pulse");try{localStorage.setItem("igor-hevhint","1")}catch(e){}};let to=setTimeout(off,15000);const NM={light:"Light",dark:"Dark",hev:"HEV"};
+h.onclick=()=>{clearTimeout(to);const n=TH[(TH.indexOf(root.dataset.theme)+1)%TH.length];root.dataset.theme=n;draw(n);try{localStorage.setItem("kids-theme",n)}catch(e){}h.textContent="Theme: "+NM[n]+" — tap for the next one";to=setTimeout(off,15000)};b.addEventListener("click",()=>{clearTimeout(to);off()},{once:true})},2500)}}catch(e){}})()</script></body>
 </html>
