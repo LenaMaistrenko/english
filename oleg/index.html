@@ -43,11 +43,12 @@ html[data-kid="oleg"] body { background: radial-gradient(circle at 8% 8%, #ff2d9
   repeating-linear-gradient(0deg, #ffffff08 0 2px, transparent 2px 52px), repeating-linear-gradient(90deg, #00000044 0 2px, transparent 2px 104px), linear-gradient(170deg, #1a0b3a 0%, #34104f 42%, #0c2150 100%);
   background-attachment: fixed; }
 html[data-kid="oleg"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .09; background: var(--tile) 0 0 / 460px 460px repeat; }
-html[data-kid="oleg"] h1, html[data-kid="oleg"] h2, html[data-kid="oleg"] .top b, html[data-kid="oleg"] .tabbar button, html[data-kid="oleg"] .btn, html[data-kid="oleg"] .wk-h { font-family: var(--gf); font-weight: 400; letter-spacing: .02em; }
-html[data-kid="oleg"] h1 { color: #fff; text-shadow: 3px 3px 0 #ff2d95, 6px 6px 0 #000, 0 0 22px #00e5ff99; }
-html[data-kid="oleg"] h2 { color: #ffe600; text-shadow: 2px 2px 0 #000, 0 0 12px #ff2d9599; }
+html[data-kid="oleg"] h1 { font-family: var(--gf); font-weight: 400; letter-spacing: .08em; word-spacing: .12em; }
+html[data-kid="oleg"] h2, html[data-kid="oleg"] .top b, html[data-kid="oleg"] .tabbar button, html[data-kid="oleg"] .btn, html[data-kid="oleg"] .wk-h { font-family: "Rubik", system-ui, sans-serif; font-weight: 800; letter-spacing: .03em; }
+html[data-kid="oleg"] h1 { color: #fff; text-shadow: 2px 2px 0 #ff2d95, 0 0 20px #00e5ffaa; }
+html[data-kid="oleg"] h2 { color: #ffe600; text-shadow: 2px 2px 0 #000; font-size: 1.25rem; }
 html[data-kid="oleg"] .top { background: #0a0716; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff) 1; }
-html[data-kid="oleg"] .top b { color: #fff; text-shadow: 2px 2px 0 #ff2d95; }
+html[data-kid="oleg"] .top b { color: #fff; text-shadow: 2px 2px 0 #ff2d95; font-size: 1.05rem; }
 html[data-kid="oleg"] .stars { background: linear-gradient(90deg, #ffe600, #ff9d00); color: #111; border: 2px solid #000; border-radius: 8px; padding: 1px 10px; box-shadow: 2px 2px 0 #ff2d95; }
 html[data-kid="oleg"] .card { border: 3px solid #000; background: linear-gradient(160deg, #271b52, #170f33); box-shadow: 0 0 0 3px #00e5ff, 6px 6px 0 3px #ff2d95; border-radius: 14px; }
 html[data-kid="oleg"] .rule { border: 3px solid #000; background: linear-gradient(135deg, #ff2d9577, #7c3aed88 55%, #00e5ff66); box-shadow: 4px 4px 0 #000; }
@@ -59,7 +60,7 @@ html[data-kid="oleg"] .progress i { border-radius: 0; background: repeating-line
 @keyframes grfstripe { to { background-position: 36px 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] .progress i { animation: none; } html[data-kid="oleg"] .btn { transition: none; } }
 html[data-kid="oleg"] .tabbar { background: #0a0716; border-top: 4px solid transparent; border-image: linear-gradient(90deg, #00e5ff, #ffe600, #ff2d95) 1; }
-html[data-kid="oleg"] .tabbar button { color: #cbc5ee; font-size: .66rem; }
+html[data-kid="oleg"] .tabbar button { color: #cbc5ee; font-size: .72rem; }
 html[data-kid="oleg"] .tabbar button[aria-current="page"] { background: linear-gradient(135deg, #ffe600, #ff9d00); color: #111; border: 2px solid #000; box-shadow: 3px 3px 0 #ff2d95; border-radius: 10px; }
 html[data-kid="oleg"] .stepbar { background: #0a0716; border-top: 4px solid transparent; border-image: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff) 1; }
 html[data-kid="oleg"] .stepbar .st-prog i { background: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff); }
@@ -269,7 +270,7 @@ details summary { cursor: pointer; font-weight: 800; }
 #lusha.in svg{animation:tremble .18s linear .8s infinite}@keyframes tremble{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(3px)}}
 @media (prefers-reduced-motion:reduce){#lusha.in svg{animation:none}}
 </style>
-<script>if(document.documentElement.dataset.kid==="oleg"){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&display=swap";document.head.appendChild(l)}</script>
+<script>if(document.documentElement.dataset.kid==="oleg"){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Rubik:wght@700;800&display=swap";document.head.appendChild(l)}</script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("kids-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
 <div class="top"><div class="top-in"><b><i class="emb-crown"></i>English · Олег</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
@@ -812,7 +813,7 @@ if (typeof document !== "undefined" && DATA) {
   }
   function advShow(day) {
     const box = $("ad"), a = advGet(), t = advNow(); box.hidden = false;
-    box.innerHTML = `<div class="card stack"><b>🎄 Адвент-календарь</b><span class="small muted">Пройди урок — открой окошко. Пропустил день? Пройди ещё один урок и открой его тоже.</span>
+    box.innerHTML = `<div class="card stack"><b>🎄 Адвент-календарь</b>
       <div class="adv">${Array.from({ length: 31 }, (_, i) => i + 1).map(d => { const o = a.open[d], ready = !o && ADV[d] && advDate(d) <= t && advLesson(a, d); return `<button type="button" data-d="${d}" class="${o ? "was" : ready ? "ready" : ""}">${d}<span>${o ? ADV[d] ? ADV[d].icon : "✅" : ready ? "🎁" : advDate(d) <= t ? "🔒" : "❄️"}</span></button>`; }).join("")}</div>
       <div class="small" id="ad-msg" role="status"></div></div><div class="stack" id="ad-day"></div>`;
     box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
@@ -865,8 +866,7 @@ if (typeof document !== "undefined" && DATA) {
       box.querySelector("[data-lgo]").onclick = write;
     };
     const write = () => {
-      box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span><b>Напиши своё письмо: не меньше ${P.min} предложений.</b></span><span class="small">${P.plan} Кому писать, реши сам: Санте или Деду Морозу.</span>
-        <span class="small muted">Пиши по-английски. Не знаешь слово — напиши его по-русски. Ошибиться не страшно!</span>
+      box.innerHTML = `<div class="card stack"><b>✉️ ${P.title}</b><span><b>Напиши своё письмо: не меньше ${P.min} предложений.</b></span><span class="small">${P.plan}</span>
         <div><button type="button" class="btn ghost" data-lpeek aria-expanded="false">👀 Подсмотреть пример</button></div>
         <p data-lex hidden style="white-space:pre-line;margin:0;padding:12px 14px;border-radius:12px;background:var(--accent-soft)">${esc(P.ex)}</p>
         <textarea rows="10" data-ltext spellcheck="false" autocomplete="off" placeholder="Dear …" style="font:inherit;line-height:1.6;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"></textarea>
@@ -895,7 +895,6 @@ if (typeof document !== "undefined" && DATA) {
       <b>Напиши по-английски${KIDM ? " 3 предложения" : " 4–5 предложений"}:</b>
       <ol style="margin:0;padding-left:20px">${["Who is in the photo?", "Where is it?", "What was the event?", "What do you remember?"].map(q => `<li>${sayBtn(q)} ${q}</li>`).join("")}</ol>
       ${KIDM ? `<span class="small">Можно начать так: <i>I can see… · It is at… · It was… · I remember…</i></span>` : ""}
-      <span class="small muted">Не знаешь слово — напиши по-русски. Правильных ответов нет: это твои воспоминания.</span>
       <textarea rows="6" data-mt spellcheck="false" autocomplete="off" placeholder="I can see…" style="font:inherit;line-height:1.6;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"></textarea>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-mm>🎤 Рассказать</button><button type="button" class="btn" data-ms>📤 Отправить маме</button></div><div class="small" data-mmsg role="status"></div></div>`;
     const ta = box.querySelector("[data-mt]"), mic = box.querySelector("[data-mm]");
@@ -912,7 +911,7 @@ if (typeof document !== "undefined" && DATA) {
   function wardrobe() {
     const box = $("wd"); if (!box) return;
     const on = outfitNow();
-    box.innerHTML = `<div class="card stack"><b>🎀 Гардероб зверей (сегодня: ${HERO.name})</b><span class="small muted">За звёзды открываются новые вещи. Нажми, чтобы надеть или снять (на голову — одна вещь). У тебя ⭐ ${stars}.</span>
+    box.innerHTML = `<div class="card stack"><b>🎀 Гардероб зверей (сегодня: ${HERO.name})</b><span class="small muted">У тебя ⭐ ${stars}</span>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${OUTFIT.filter(o => o[0] !== "santa" || unlocked(o)).map(o => { const [k, name, need] = o; return unlocked(o)
         ? `<button type="button" class="btn ${on.includes(k) ? "" : "ghost"}" data-wd="${k}">${name}${on.includes(k) ? " ✓" : ""}</button>`
         : `<button type="button" class="btn ghost" disabled style="opacity:.55">🔒 ${name.slice(2)} · ${need} ⭐</button>`; }).join("")}</div></div>`;
@@ -1066,8 +1065,8 @@ if (typeof document !== "undefined" && DATA) {
         const sc = long ? sayScore(t, heard) : shortScore(t, heard), pass = sc >= (long ? 70 : 80);
         if (self && !pass) self.hidden = false;
         if (pass) { res.innerHTML = `<b style="color:var(--ok)">✓ Отлично! Я услышал: «${esc(heard)}»</b>`; if (!c.dataset.got) { c.dataset.got = 1; lastEl = btn; comboHit(true); addStar(2); } return; }
-        if (tries >= need && !c.dataset.got) { c.dataset.got = 1; res.innerHTML = `<b style="color:var(--ok)">👍 Засчитано за старание!</b><div class="small">Я услышал: «${esc(heard)}». Послушай ещё раз ${sayBtn(t)} — у тебя всё получится.</div>`; lastEl = btn; addStar(1); return; }
-        res.innerHTML = `<b style="color:var(--bad)">Почти! Я услышал: «${esc(heard)}»</b><div style="line-height:2">${sayMarks(t, heard)}</div><span class="small muted">Красные слова не расслышал. Послушай ${sayBtn(t)} и скажи ещё раз — медленнее. ${tries === need - 1 ? "Ещё одна попытка — и засчитаю за старание 😉" : ""}</span>`;
+        if (tries >= need && !c.dataset.got) { c.dataset.got = 1; res.innerHTML = `<b style="color:var(--ok)">👍 Засчитано за старание!</b><div>${sayBtn(t)}</div>`; lastEl = btn; addStar(1); return; }
+        res.innerHTML = `<b style="color:var(--bad)">Почти! Я услышал: «${esc(heard)}»</b><div style="line-height:2">${sayMarks(t, heard)}</div>${sayBtn(t)}`;
         comboHit(false); cheer("bad");
       };
       btn.onclick = () => {
@@ -1221,8 +1220,8 @@ if (typeof document !== "undefined" && DATA) {
         const nOk = ok.filter(Boolean).length, all = nOk === a.length && b.length === a.length;
         if (all) { res.innerHTML = `<b style="color:var(--ok)">✓ Без ошибок! ${esc(en)}</b>`; ta.classList.add("ok"); if (!c.dataset.got) { c.dataset.got = 1; comboHit(true); addStar(tries === 1 ? 3 : 2); LS.ok++; } return; }
         const marks = a.map((w, i) => `<span style="padding:1px 5px;border-radius:6px;font-weight:700;background:var(${ok[i] ? "--ok-soft" : "--bad-soft"});color:var(${ok[i] ? "--ok" : "--bad"})">${ok[i] ? esc(w) : "?".repeat(Math.min(w.length, 6))}</span>`).join(" ");
-        if (tries < 2) { res.innerHTML = `<b style="color:var(--bad)">Правильно ${nOk} из ${a.length} слов${b.length > a.length ? " (есть лишние)" : ""}</b><div style="line-height:2">${marks}</div><span class="small muted">Красные — исправь. Послушай ещё раз 🐢 и нажми «Проверить».</span>`; comboHit(false); cheer("bad"); }
-        else { res.innerHTML = `<span>Правильно: <b>${esc(en)}</b> ${sayBtn(en)}</span><div class="small muted">Сравни со своим и найди ошибки 🔍</div>`; if (!c.dataset.bad) { c.dataset.bad = 1; LS.bad++; if (nOk >= a.length - 1 && !c.dataset.got) { c.dataset.got = 1; addStar(1); } } }
+        if (tries < 2) { res.innerHTML = `<b style="color:var(--bad)">Правильно ${nOk} из ${a.length} слов${b.length > a.length ? " (есть лишние)" : ""}</b><div style="line-height:2">${marks}</div>`; comboHit(false); cheer("bad"); }
+        else { res.innerHTML = `<span>Правильно: <b>${esc(en)}</b> ${sayBtn(en)}</span>`; if (!c.dataset.bad) { c.dataset.bad = 1; LS.bad++; if (nOk >= a.length - 1 && !c.dataset.got) { c.dataset.got = 1; addStar(1); } } }
         LS.said.push(`(диктант) ${v}`);
       };
     });
@@ -1240,7 +1239,7 @@ if (typeof document !== "undefined" && DATA) {
         const hv = wnorm(v).split(" ").filter(Boolean), hit = kw.filter(w => hv.some(h => wEq(w, h))).length, pass = hit >= Math.ceil(kw.length * .6), full = hv.length >= 4;
         LS.said.push(`(вопрос) ${q} → ${v}`);
         if (pass) { res.innerHTML = `<b style="color:var(--ok)">✓ Верно!${full ? " И полным предложением — супер! 🌟" : ""}</b> <span class="small muted">Ответ: ${esc(key)}</span>`; if (!c.dataset.got) { c.dataset.got = 1; comboHit(true); addStar(full ? 3 : 2); LS.ok++; } return; }
-        if (tries < 2) { res.innerHTML = `<b style="color:var(--bad)">Не совсем. Я понял: «${esc(v)}»</b> <span class="small muted">Найди ответ в тексте и скажи ещё раз.</span>`; comboHit(false); cheer("bad"); inp.value = ""; }
+        if (tries < 2) { res.innerHTML = `<b style="color:var(--bad)">Не совсем. Я понял: «${esc(v)}»</b>`; comboHit(false); cheer("bad"); inp.value = ""; }
         else { res.innerHTML = `<span>Ответ: <b>${esc(key)}</b> ${sayBtn(key)}</span>`; if (!c.dataset.bad) { c.dataset.bad = 1; LS.bad++; } }
       };
       c.querySelector("[data-ck]").onclick = check; inp.onkeydown = e => { if (e.key === "Enter") check(); };
@@ -1257,7 +1256,7 @@ if (typeof document !== "undefined" && DATA) {
         const v = inp.value.trim(); if (!v) { inp.focus(); return; }
         const ok = norm(v) === norm(en); tries++; res.hidden = false;
         if (ok) { res.innerHTML = `<b style="color:var(--ok)">✓ Верно! ${sayBtn(en)}</b>`; inp.style.borderColor = "var(--ok)"; if (!c.dataset.got) { c.dataset.got = 1; addStar(tries === 1 ? 2 : 1); speak(en); } }
-        else res.innerHTML = tries < 2 ? `<b style="color:var(--bad)">Почти! Попробуй ещё раз или возьми подсказку.</b>` : `<span>Правильно: <b>${esc(en)}</b> ${sayBtn(en)} — перепиши его в поле.</span>`;
+        else res.innerHTML = tries < 2 ? `<b style="color:var(--bad)">Почти!</b>` : `<span>Правильно: <b>${esc(en)}</b> ${sayBtn(en)} — перепиши его в поле.</span>`;
       };
       c.querySelector("[data-ck]").onclick = check;
       inp.onkeydown = e => { if (e.key === "Enter") check(); };
@@ -1285,13 +1284,13 @@ if (typeof document !== "undefined" && DATA) {
       <div><button type="button" class="btn ghost" data-say="${esc(r.text)}">🔊 Послушать текст</button></div><p class="read-text" style="margin:0">${html}</p>
       <div class="gloss">${r.g.map(([en, ru]) => `<div><b>${esc(en)}</b> — <span>${esc(ru)}</span></div>`).join("")}</div></div>
       <div class="stack">${quizHtml((L.hard ? r.q.slice(0, -2) : r.q).map(([q, o, ok]) => [q, o, ok, ""]), pre, L.n * 97)}</div>
-      ${L.hard ? `<div class="stack" id="rd-vq"><div class="card"><b>🗣 Ответь на вопросы голосом</b><div class="small muted">Нажми 🎤, скажи ответ по-английски, потом «Готово». Лучше полным предложением: <i>He is ten.</i> — получишь больше ⭐. Можно и напечатать.</div></div>${r.q.slice(-2).map(([q], i) => `<div class="card stack" data-vq="${i}"><div style="display:flex;gap:8px;align-items:center"><b>${esc(q)}</b>${sayBtn(q)}</div>
+      ${L.hard ? `<div class="stack" id="rd-vq"><div class="card"><b>🗣 Ответь на вопросы голосом</b><div class="small muted">Нажми 🎤 и ответь. Лучше предложением: <i>He is ten.</i></div></div>${r.q.slice(-2).map(([q], i) => `<div class="card stack" data-vq="${i}"><div style="display:flex;gap:8px;align-items:center"><b>${esc(q)}</b>${sayBtn(q)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-mic>🎤 Ответить</button><input type="text" autocomplete="off" spellcheck="false" placeholder="или напиши ответ" style="flex:1;min-width:150px;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg)"><button type="button" class="btn ghost" data-ck>Проверить</button></div><div class="res" hidden></div></div>`).join("")}</div>` : ""}
-      <div class="card stack" id="rd-aloud"><b>🎤 Прочитай вслух «${esc(r.t)}»</b><span class="small muted">Это тот же текст, что сверху. Нажми «Читать» и читай его вслух от начала до конца. Потом нажми «Готово» — красные слова не распознались: послушай их 🔊 и повтори.</span>
+      <div class="card stack" id="rd-aloud"><b>🎤 Прочитай вслух «${esc(r.t)}»</b>
         <p class="read-text" data-rdtext style="margin:0;padding:12px 14px;border-radius:12px;background:var(--accent-soft);line-height:1.8">${esc(r.text)}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-rdmic>🎤 Читать</button><button type="button" class="btn ghost" data-rdclr>Заново</button></div>
         <div class="res" data-rdres hidden></div></div>
-      <div class="card stack" id="rd-retell"><b>🗣 Перескажи своими словами</b><span class="small muted">${C.mode === "kid" ? "Расскажи по-английски 3–5 предложений: кто? где? что случилось? Можно наговорить 🎤 или напечатать." : `Спрячь текст и перескажи ${r.l === "A2" ? "3–4" : r.l === "A2+" ? "4–5" : "5–7"} предложений. Проверка покажет, какие ключевые слова ты использовал.`}</span>
+      <div class="card stack" id="rd-retell"><b>🗣 Перескажи своими словами</b><span class="small muted">${C.mode === "kid" ? "3–5 предложений: кто? где? что случилось?" : `Спрячь текст и перескажи ${r.l === "A2" ? "3–4" : r.l === "A2+" ? "4–5" : "5–7"} предложений. Проверка покажет, какие ключевые слова ты использовал.`}</span>
         ${r.sf ? `<div class="small"><b>Начни так:</b> ${r.sf.map(x => `<i>${esc(x)}</i>`).join(" · ")}</div>` : ""}
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-rdhide>🙈 Спрятать текст</button><button type="button" class="btn ghost" data-rtmic>🎤 Говорить</button></div>
         <textarea rows="4" data-rt placeholder="The story is about…"></textarea>
@@ -1369,10 +1368,10 @@ if (typeof document !== "undefined" && DATA) {
     const kid = C.mode === "kid", P = kid ? p.oleg : p.igor;
     let h = `<div class="card stack"><img src="photos/${esc(p.img)}" alt="${esc(P.t)}" loading="lazy" style="width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--accent-soft)"><div><b>${esc(P.t)}</b> <span class="small muted">${esc(p.place)}</span></div></div>`;
     if (kid) {
-      h += `<div class="small muted">Посмотри на фото и выбери ответ.</div><div class="stack">${quizHtml(P.q.map(([q, o, ok]) => [q, o, ok, ""]), "ph", L.n * 61)}</div>`;
+      h += `<div class="stack">${quizHtml(P.q.map(([q, o, ok]) => [q, o, ok, ""]), "ph", L.n * 61)}</div>`;
       h += `<div class="card stack"><b>Слова к фото</b><div class="gloss">${P.words.map(([en, ru]) => `<div>${sayBtn(en)} <b>${esc(en)}</b> — <span>${esc(ru)}</span></div>`).join("")}</div></div>`;
       h += `<div class="card stack"><b>Мамин рассказ</b><div>${sayBtn(P.text)} <span class="small muted">послушай</span></div><p style="margin:0">${esc(P.text)}</p></div>`;
-      h += `<div class="card stack" id="ph-say"><b>🎤 Твоя очередь: расскажи про фото</b><span class="small muted">Скажи 3–4 предложения. Начни так: ${P.say.map(x => `<i>${esc(x)}</i>`).join(" · ")}</span>`;
+      h += `<div class="card stack" id="ph-say"><b>🎤 Твоя очередь: расскажи про фото</b><span class="small muted">Начни так: ${P.say.map(x => `<i>${esc(x)}</i>`).join(" · ")}</span>`;
     } else {
       h += `<div class="card stack"><b>Describe the photo</b><ol style="margin:0;padding-left:20px">${P.plan.map(x => `<li>${esc(x)}</li>`).join("")}</ol></div>`;
       h += `<div class="card stack"><b>Useful phrases</b><div class="gloss">${P.phrases.map(([en, ru]) => `<div>${sayBtn(en)} <b>${esc(en)}</b> — <span>${esc(ru)}</span></div>`).join("")}</div></div>`;
@@ -1453,7 +1452,7 @@ if (typeof document !== "undefined" && DATA) {
   function placement() {
     const box = $("pl"), W = C.weeks, cps = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70].filter(w => w <= W);
     let k = 0, passedW = 0;
-    const intro = () => { box.innerHTML = `<div class="card stack"><b>🚀 Проверка уровня</b><span class="small muted">Если уроки слишком лёгкие — пройди тест. Вопросы становятся всё сложнее. 3 вопроса на каждый уровень; если 2 из 3 правильно — идём дальше. В конце предложу, с какого урока начать.</span><div><button type="button" class="btn" data-go>▶ Начать</button> <button type="button" class="btn ghost" data-x>Закрыть</button></div></div>`; box.querySelector("[data-go]").onclick = step; box.querySelector("[data-x]").onclick = () => { box.hidden = true; }; };
+    const intro = () => { box.innerHTML = `<div class="card stack"><b>🚀 Проверка уровня</b><span class="small muted">Слишком легко? Пройди тест.</span><div><button type="button" class="btn" data-go>▶ Начать</button> <button type="button" class="btn ghost" data-x>Закрыть</button></div></div>`; box.querySelector("[data-go]").onclick = step; box.querySelector("[data-x]").onclick = () => { box.hidden = true; }; };
     const step = () => {
       if (k >= cps.length) return finish();
       const w = cps[k], qs = sshuffle(weekTopics(w).flatMap(t => t.quiz || []), rng32(Date.now() % 1e9)).slice(0, 3).map(([q, o, a]) => [q, o, a]);
@@ -1519,7 +1518,7 @@ if (typeof document !== "undefined" && DATA) {
       petsPeek();
       const m = $("mascot");
       if (m) { setTimeout(() => { m.querySelector(".bub").textContent = done[L.n] ? `${HERO.name}: урок ${L.n} — повторим? 😉` : `Сегодня с тобой ${HERO.name}! ${HERO.emoji} Урок ${L.n}. ${HERO.greet}`; m.className = "talk hop"; clearTimeout(mTimer); mTimer = setTimeout(() => { m.className = ""; }, 2600);
-        if (hungry() && treats() > 0) setTimeout(() => { klBubble(`I'm hungry! Can I have some ${HERO.food[0]}, please? ${HERO.food[1]}<br><span class="small muted">Нажми на меня, чтобы покормить</span>`, 4500, "hop"); squeak("hungry"); setTimeout(() => klSay(`I'm hungry! Can I have some ${HERO.food[0]}, please?`), 900); }, 3200);
+        if (hungry() && treats() > 0) setTimeout(() => { klBubble(`I'm hungry! Can I have some ${HERO.food[0]}, please? ${HERO.food[1]}`, 4500, "hop"); squeak("hungry"); setTimeout(() => klSay(`I'm hungry! Can I have some ${HERO.food[0]}, please?`), 900); }, 3200);
         else if (HERO.id !== "lusha" && Math.random() < .2) setTimeout(() => lushaVisit(false), 4000); }, 400); }
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
@@ -1577,7 +1576,7 @@ if (typeof document !== "undefined" && DATA) {
       const heardIt = alts => {
         const hit = alts.find(h => shortScore(en, h) >= 80);
         if (hit) { if (!paid) { paid = true; lastEl = mic; comboHit(true); addStar(1); } reveal(true); }
-        else res.innerHTML = alts.length ? `<b style="color:var(--bad)">Я услышал: «${esc(alts[0])}»</b><div class="small muted">Попробуй ещё раз или посмотри ответ.</div>` : `<span class="muted">Не расслышал 🙉 Скажи чуть громче.</span>`;
+        else res.innerHTML = alts.length ? `<b style="color:var(--bad)">Я услышал: «${esc(alts[0])}»</b>` : `<span class="muted">Не расслышал 🙉 Скажи чуть громче.</span>`;
       };
       if (mic) mic.onclick = () => {
         if (DICT) { let h = ""; listenTo(mic, t => { h += t; }, () => heardIt(h.trim() ? [h.trim()] : []), "🎤 Сказать"); return; }
@@ -1615,7 +1614,6 @@ if (typeof document !== "undefined" && DATA) {
       const list = store.get("view", "step") === "list", at = saved(), all = units().length;
       rest().forEach(e => e.classList.toggle("st-hide", !list));
       start.innerHTML = `<button type="button" class="btn st-go">${at ? `▶ Продолжить (${at + 1} из ${all})` : "▶ Начать урок"}</button>
-        <span class="small muted">По одному заданию на экран: ответил — дальше.</span>
         <button type="button" class="btn ghost st-list">${list ? "🙈 Спрятать список" : "📜 Показать всё списком"}</button>`;
       start.querySelector(".st-list").onclick = () => { store.set("view", list ? "step" : "list"); menu(); };
       start.querySelector(".st-go").onclick = () => run(Math.min(saved(), units().length - 1));
@@ -1695,7 +1693,7 @@ if (typeof document !== "undefined" && DATA) {
   /* --- «Истории про нас»: личные тексты вне уроков --- */
   const ST = DATA.stories || [], stDone = store.get("stories", {});
   function stList() {
-    $("st").innerHTML = `<div class="card stack"><b>📖 Истории про нас</b><span class="small muted">${C.mode === "kid" ? "Истории про тебя, Игоря и ваши поездки. Прочитай, ответь на вопросы, прочитай вслух и перескажи!" : "Тексты про твои места и поездки. Читай, отвечай, читай вслух и пересказывай."}</span>
+    $("st").innerHTML = `<div class="card stack"><b>📖 Истории про нас</b><span class="small muted">${C.mode === "kid" ? "" : "Тексты про твои места и поездки. Читай, отвечай, читай вслух и пересказывай."}</span>
       <div class="stack">${ST.map((r, i) => `<button type="button" class="btn ghost" data-st="${i}" style="text-align:left">${stDone[r.t] ? "✅" : "📄"} ${esc(r.t)} <span class="small muted">${esc(r.l)}</span></button>`).join("")}</div></div>`;
     $("st").querySelectorAll("[data-st]").forEach(b => b.onclick = () => stOpen(+b.dataset.st));
   }
@@ -1759,7 +1757,7 @@ if (typeof document !== "undefined" && DATA) {
     window.addEventListener("online", () => run());
     function panel() {
       const box = $("sy"), on = !!ls.get(TK);
-      box.innerHTML = on ? `<div class="card stack"><b>🔄 Синхронизация включена</b><span class="small muted">Прогресс сам переносится между телефоном и компьютером.</span><span class="small" id="sy-status">${esc(status)}</span>
+      box.innerHTML = on ? `<div class="card stack"><b>🔄 Синхронизация включена</b><span class="small" id="sy-status">${esc(status)}</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="sy-now">Обновить сейчас</button><button type="button" class="btn ghost" id="sy-off">Отключить на этом устройстве</button></div></div>`
         : `<div class="card stack"><b>🔄 Синхронизация (настраивает мама)</b><span class="small muted">Вставь ключ один раз на каждом устройстве.</span><input type="password" id="sy-key" autocomplete="off" placeholder="github_pat_…" style="width:100%">
           <div><button type="button" class="btn" id="sy-on">Включить</button></div><span class="small" id="sy-status"></span></div>`;
@@ -1808,7 +1806,7 @@ if (typeof document !== "undefined" && DATA) {
   function petsTab() {
     $("wd").before($("pets"));
     $("pets").innerHTML = `<div class="card stack" style="text-align:center;justify-items:center"><div style="width:150px">${heroSvg(HERO)}</div>
-      <b style="font-size:1.3rem">Сегодня с тобой ${HERO.name} ${HERO.emoji}</b><span class="small muted">Каждый день дежурит новый зверь: Клуша, Альф, Дашка и Луша.</span>
+      <b style="font-size:1.3rem">Сегодня с тобой ${HERO.name} ${HERO.emoji}</b>
       <span>⭐ ${stars} · ${LEVELS[levelOf(stars)]} · угощений: ${treats()}</span>
       <div class="tb-row" style="justify-content:center"><button type="button" class="btn" data-p="feed">${HERO.food[1]} Покормить</button><button type="button" class="btn ghost" data-p="pet">🤗 Погладить</button><button type="button" class="btn ghost" data-p="dance">💃 Танцуй!</button></div></div>`;
     klWear();
