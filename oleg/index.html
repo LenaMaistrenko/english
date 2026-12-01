@@ -197,6 +197,22 @@ details summary { cursor: pointer; font-weight: 800; }
 
 #mascot.chomp svg{animation:chomp .6s ease 2}@keyframes chomp{0%,100%{transform:scale(1)}50%{transform:scale(1.08,.92)}}
 #lusha{position:fixed;left:-160px;bottom:12px;z-index:69;display:flex;flex-direction:column;align-items:flex-start;gap:2px;transition:left .7s cubic-bezier(.3,.7,.4,1);pointer-events:none}
+
+#wf-bg{position:fixed;inset:0;background:#0007;z-index:90;display:flex;align-items:center;justify-content:center;padding:12px}
+#wf{background:var(--card);color:var(--fg);border-radius:18px;max-width:440px;width:100%;padding:14px 14px 16px;display:grid;gap:10px;box-shadow:0 10px 40px #0006}
+#wf .stage{position:relative;height:200px;border-radius:14px;background:linear-gradient(#f7ecd5,#ecd9b4);overflow:hidden;border:2px solid #d9c196}
+#wf .pig{position:absolute;bottom:22px;width:84px;transition:left .45s ease-in-out}#wf .pig svg{width:100%;height:auto;display:block}
+#wf .pig.l{left:70px}#wf .pig.r{left:calc(100% - 154px)}#wf .pig.r svg{transform:scaleX(-1)}
+#wf .house{position:absolute;bottom:14px;font-size:2.4rem}#wf .house.l{left:6px}#wf .house.r{right:6px}
+#wf .hlbl{position:absolute;bottom:2px;font-size:.62rem;color:#7a5c2e;font-weight:700}#wf .hlbl.l{left:10px}#wf .hlbl.r{right:10px}
+#wf .bot{position:absolute;top:6px;left:calc(50% - 20px);width:40px;transition:left 1.1s ease-in-out,top 1.1s ease-in-out;transform-origin:50% 0}
+#wf .bot.shake{animation:wfshake .22s linear infinite}@keyframes wfshake{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+#wf .pig.pull{animation:wfpull .25s linear infinite}@keyframes wfpull{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+#wf .wsay{position:absolute;top:8px;background:var(--card);color:var(--fg);border:2px solid #d9c196;border-radius:12px;padding:3px 9px;font-weight:800;font-size:.9rem;opacity:0;transition:.2s;white-space:nowrap}
+#wf .wsay.on{opacity:1}#wf .wsay.l{left:8px}#wf .wsay.r{right:8px}
+#wf .score{text-align:center;font-weight:800}
+#wf .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){#wf .bot.shake,#wf .pig.pull{animation:none}#wf .pig,#wf .bot{transition:none}}
 #lusha.in{left:8px}#lusha svg{width:100px;height:95px;pointer-events:auto;cursor:pointer;transform:scaleX(-1);filter:drop-shadow(0 3px 6px #0003)}
 #lusha .bub{background:var(--card);color:var(--fg);border:2px solid #e9a55f;border-radius:14px 14px 14px 4px;padding:6px 10px;font-weight:700;font-size:.9rem;opacity:0;transition:.25s;max-width:150px}
 #lusha.talk .bub{opacity:1}
@@ -593,9 +609,10 @@ if (typeof document !== "undefined" && DATA) {
       <button type="button" class="btn" data-k="feed" style="padding:6px 10px">${HERO.food[1]} Покормить (${n})</button>
       <button type="button" class="btn ghost" data-k="pet" style="padding:6px 10px">🤗 Погладить</button>
       <button type="button" class="btn ghost" data-k="dance" style="padding:6px 10px">💃 Танцуй!</button>
+      <button type="button" class="btn ghost" data-k="water" style="padding:6px 10px">💧 Битва за поилку</button>
       ${HERO.id === "lusha" ? "" : `<button type="button" class="btn ghost" data-k="friend" style="padding:6px 10px">👀 Позвать Лушу</button>`}</div>`, 7000);
     const bb = $("mascot").querySelector(".bub"); bb.style.pointerEvents = "auto";
-    bb.querySelectorAll("[data-k]").forEach(x => x.onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; clearTimeout(mTimer); ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true), friend: () => lushaVisit(true) })[x.dataset.k](); });
+    bb.querySelectorAll("[data-k]").forEach(x => x.onclick = e => { e.stopPropagation(); bb.style.pointerEvents = ""; $("mascot").className = ""; clearTimeout(mTimer); ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true), friend: () => lushaVisit(true), water: waterFight })[x.dataset.k](); });
   }
   function feedMenu() {
     const n = treats();
@@ -626,6 +643,56 @@ if (typeof document !== "undefined" && DATA) {
     const bye = () => { l.classList.remove("in", "talk"); setTimeout(() => l.remove(), 700); };
     l.querySelector("svg").onclick = () => { squeak("lusha"); bub.textContent = "Eek! 🙈"; l.classList.add("talk"); setTimeout(bye, 700); };
     setTimeout(bye, fight ? 5200 : 4200);
+  }
+  /* --- битва за поилку (Олег 2026-12-02): Клуша и Луша вечно дерутся за подвесную поилку с металлической трубочкой и шариком,
+     стаскивают её с крепления и тащат к себе в домик. Выбери, кто победит; победитель утаскивает поилку. --- */
+  function waterFight() {
+    if ($("wf-bg")) return;
+    const sc = store.get("wfight", { k: 0, l: 0, ok: 0, n: 0 }), bg = document.createElement("div"); bg.id = "wf-bg";
+    const BOT = `<svg viewBox="0 0 40 96" aria-label="Поилка"><rect x="14" y="0" width="12" height="9" rx="2" fill="#8d96a3"/><path d="M10 9h20v7c4 3 4 10 4 16v40c0 5-3 8-8 8H14c-5 0-8-3-8-8V32c0-6 0-13 4-16z" fill="#dff1ff" stroke="#6aa6d6" stroke-width="2"/><path d="M7 46h26v26c0 5-3 8-8 8H15c-5 0-8-3-8-8z" fill="#7fc3f2" opacity=".85"/><rect x="17" y="80" width="6" height="12" fill="#b9c0cb" stroke="#7d8591"/><circle cx="20" cy="93" r="3.4" fill="#e6eaf0" stroke="#7d8591"/></svg>`;
+    const say = (text, pitch) => { if (klMuted()) return; if (TTS && !TTS_OFF) { TTS.speak(text, { language: "en", rate: 1.1, voice: "glassy" }).catch(() => {}); return; } try { if (!("speechSynthesis" in window)) return; const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.pitch = pitch; u.rate = .95; u.volume = .8; speechSynthesis.speak(u); } catch (e) {} };
+    const draw = () => `<div id="wf"><b>💧 Битва за поилку</b>
+      <div class="stage"><div class="house l">🏠</div><div class="hlbl l">дом Клуши</div><div class="house r">🏠</div><div class="hlbl r">дом Луши</div>
+        <div class="bot" id="wf-bot">${BOT}</div><div class="pig l" id="wf-pl">${KLUSHA}</div><div class="pig r" id="wf-pr">${LUSHA()}</div>
+        <div class="wsay l" id="wf-sl"></div><div class="wsay r" id="wf-sr"></div></div>
+      <div class="score" id="wf-msg">Кто победит? Выбери! 👇</div>
+      <div class="row" id="wf-btns"><button type="button" class="btn" data-w="l">🐹 Клуша</button><button type="button" class="btn" data-w="r">🐹 Луша</button></div>
+      <div class="small muted" id="wf-sc" style="text-align:center">Счёт боёв: Клуша ${sc.k} : ${sc.l} Луша · ты угадал ${sc.ok} из ${sc.n}</div>
+      <div class="row"><button type="button" class="btn ghost" data-w="x">Закрыть</button></div></div>`;
+    const close = () => { try { speechSynthesis.cancel(); } catch (e) {} bg.remove(); };
+    bg.innerHTML = draw(); document.body.appendChild(bg);
+    bg.addEventListener("click", e => { if (e.target === bg) close(); });
+    const go = guess => {
+      const q = id => bg.querySelector("#" + id), win = Math.random() < .5 ? "l" : "r", lose = win === "l" ? "r" : "l", nm = s => s === "l" ? "Клуша" : "Луша", en = s => s === "l" ? "Klusha" : "Lusha";
+      q("wf-btns").innerHTML = ""; q("wf-msg").textContent = "Ой, дерутся! 😮";
+      q("wf-bot").classList.add("shake"); q("wf-pl").classList.add("pull"); q("wf-pr").classList.add("pull");
+      const sl = q("wf-sl"), sr = q("wf-sr"), talk = (el, t, p) => { el.textContent = t; el.classList.add("on"); say(t.replace(/[^A-Za-z' !?.]/g, ""), p); setTimeout(() => el.classList.remove("on"), 1300); };
+      { const w0 = bg.querySelector(".stage").clientWidth; q("wf-pl").style.left = "100px"; q("wf-pr").style.left = (w0 - 184) + "px"; }
+      squeak("lusha");
+      setTimeout(() => talk(sl, "Mine! 💧", 1.9), 200); setTimeout(() => talk(sr, "No! MINE!", 2), 1500);
+      setTimeout(() => {
+        q("wf-bot").classList.remove("shake"); q("wf-pl").classList.remove("pull"); q("wf-pr").classList.remove("pull");
+        const bot = q("wf-bot"), stg = bot.parentElement, w = stg.clientWidth;
+        bot.style.top = "100px"; bot.style.left = (win === "l" ? 56 : w - 96) + "px";
+        q(win === "l" ? "wf-pl" : "wf-pr").style[win === "l" ? "left" : "left"] = (win === "l" ? 40 : w - 124) + "px";
+        q(lose === "l" ? "wf-pl" : "wf-pr").style.left = (lose === "l" ? 70 : w - 154) + "px";
+        q("wf-msg").textContent = nm(win) + " утаскивает поилку в домик!";
+        squeak("good");
+      }, 2900);
+      setTimeout(() => { talk(win === "l" ? sl : sr, "I won! Mine now! 😎", 1.9); }, 3600);
+      setTimeout(() => { talk(lose === "l" ? sl : sr, "Give it back! 😤", 2); }, 4900);
+      setTimeout(() => {
+        const ok = guess === win; sc[win === "l" ? "k" : "l"]++; sc.n++; if (ok) sc.ok++; store.set("wfight", sc);
+        q("wf-msg").innerHTML = `🏆 ${nm(win)} победила!<br><span class="small">${en(win)} won! — ${en(win)} победила!</span><br>${ok ? "Ты угадал! +1 ⭐" : "Не угадал. В следующий раз повезёт! 😄"}`;
+        if (ok) addStar(1);
+        q("wf-sc").textContent = `Счёт боёв: Клуша ${sc.k} : ${sc.l} Луша · ты угадал ${sc.ok} из ${sc.n}`;
+        q("wf-btns").innerHTML = `<button type="button" class="btn" data-w="again">🔄 Ещё раз</button>`;
+        say(en(win) + " won!", 1.9);
+        bg.querySelector('[data-w="again"]').onclick = () => { const s = bg.querySelector("#wf").parentElement; s.innerHTML = draw(); wire(); };
+      }, 6200);
+    };
+    const wire = () => bg.querySelectorAll("[data-w]").forEach(b => { const k = b.dataset.w; if (k === "again") return; b.onclick = () => k === "x" ? close() : go(k); });
+    wire();
   }
   /* --- Альф и Дашка выглядывают у заданий (Олена 2026-11-30) --- */
   const PETS = [
@@ -1710,9 +1777,9 @@ if (typeof document !== "undefined" && DATA) {
     $("pets").innerHTML = `<div class="card stack" style="text-align:center;justify-items:center"><div style="width:150px">${heroSvg(HERO)}</div>
       <b style="font-size:1.3rem">Сегодня с тобой ${HERO.name} ${HERO.emoji}</b><span class="small muted">Каждый день дежурит новый зверь: Клуша, Альф, Дашка и Луша.</span>
       <span>⭐ ${stars} · ${LEVELS[levelOf(stars)]} · угощений: ${treats()}</span>
-      <div class="tb-row" style="justify-content:center"><button type="button" class="btn" data-p="feed">${HERO.food[1]} Покормить</button><button type="button" class="btn ghost" data-p="pet">🤗 Погладить</button><button type="button" class="btn ghost" data-p="dance">💃 Танцуй!</button></div></div>`;
+      <div class="tb-row" style="justify-content:center"><button type="button" class="btn" data-p="feed">${HERO.food[1]} Покормить</button><button type="button" class="btn ghost" data-p="pet">🤗 Погладить</button><button type="button" class="btn ghost" data-p="dance">💃 Танцуй!</button><button type="button" class="btn ghost" data-p="water">💧 Битва за поилку</button></div></div>`;
     klWear();
-    $("pets").querySelectorAll("[data-p]").forEach(b => b.onclick = () => ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true) })[b.dataset.p]());
+    $("pets").querySelectorAll("[data-p]").forEach(b => b.onclick = () => ({ feed: feedMenu, pet: pet, dance: () => cheer("dance", true), water: waterFight })[b.dataset.p]());
     $("wd").hidden = false; wardrobe();
   }
   document.querySelectorAll("#tabbar [data-go]").forEach(b => b.onclick = () => tabGo(b.dataset.go));
