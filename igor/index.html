@@ -1422,7 +1422,7 @@ if (typeof document !== "undefined" && DATA) {
     const L = buildLessons()[cur - 1]; if (!L) return; LS = { ok: 0, bad: 0, said: [], n: L.n };
     const tps = L.topics, s = [];
     let k = 0; const H = t => `<h2>${++k}. ${t}</h2>`;
-    s.push(`<h1 style="margin-top:28px">Урок ${L.n} ${C.mode === "kid" ? tps[0].emoji || "" : ""}</h1><p class="muted">Неделя ${L.w} · ${DAYS[L.d - 1]} · ${KIND[L.kind]} · ≈ 15 минут</p>`);
+    s.push(`<h1 style="margin-top:28px">Урок ${L.n} ${C.mode === "kid" ? tps[0].emoji || "" : ""}</h1>`);
     s.push(H(L.kind === "review" && tps.length > 1 ? "Правила недели" : "Правило") + tps.map(tp => `<div class="card rule"><b>${esc(tp.t)}</b>${ruleHtml(tp)}
       <div class="exl">${tp.ex.slice(0, L.kind === "new" ? 5 : 3).map(([en, ru]) => `<div>${sayBtn(en)}<div><div>${hl(en)}</div><div class="tr">${esc(ru)}</div></div></div>`).join("")}</div></div>`).join(""));
     const due = dueWrong(new Set((L.quiz || []).map(x => x[0])));
