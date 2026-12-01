@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-kid="igor">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,37 @@
 :root[data-theme="dark"] {
   --bg: #15141b; --card: #1f1e27; --fg: #f1eff7; --muted: #a29fb3; --line: #33313f;
   --accent-soft: #172446; --ok: #4cc77f; --ok-soft: #173326; --bad: #f07070; --bad-soft: #3a1d1d; --hl: #3b3417; color-scheme: dark; }
+
+/* ===== персональные оформления (Олена 2026-12-01): Игорь — строгий, белый, чёрные и синие кнопки; Олег — космос ===== */
+html[data-kid="igor"][data-theme] { --f: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff; --card: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --accent: #1d4ed8; --accent-soft: #eef3ff; --accent-fg: #ffffff;
+  --star: #111827; --hl: #e6edff; --ok: #15803d; --ok-soft: #e8f5ec; --bad: #b91c1c; --bad-soft: #fdeceb; }
+html[data-kid="igor"][data-theme="dark"] { --bg: #0b0b0d; --card: #141416; --fg: #f3f4f6; --muted: #9ca3af; --line: #2a2a2f; --accent: #60a5fa; --accent-soft: #15233b; --accent-fg: #0b0b0d;
+  --star: #e5e7eb; --hl: #1f2a44; --ok: #4ade80; --ok-soft: #13291c; --bad: #f87171; --bad-soft: #321616; }
+html[data-kid="igor"] body { font-weight: 400; letter-spacing: 0; }
+html[data-kid="igor"] h1, html[data-kid="igor"] h2, html[data-kid="igor"] .top b { font-weight: 700; letter-spacing: -.01em; }
+html[data-kid="igor"] .card { border-radius: 10px; }
+html[data-kid="igor"] .btn { background: #111; color: #fff; border-radius: 8px; font-weight: 600; box-shadow: none; }
+html[data-kid="igor"][data-theme="dark"] .btn { background: #f3f4f6; color: #0b0b0d; }
+html[data-kid="igor"] .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+html[data-kid="igor"] .progress { height: 6px; border-radius: 3px; } html[data-kid="igor"] .progress i { background: #111; border-radius: 3px; }
+html[data-kid="igor"][data-theme="dark"] .progress i { background: #f3f4f6; }
+html[data-kid="igor"] .tabbar { border-top: 1px solid var(--line); } html[data-kid="igor"] .tabbar button[aria-current="page"] { background: transparent; color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); border-radius: 0; }
+html[data-kid="oleg"][data-theme] { --bg: #070a22; --card: #171a45; --fg: #f2f3ff; --muted: #aab0e0; --line: #2d3376; --accent: #22d3ee; --accent-soft: #232a66; --accent-fg: #06122b;
+  --ok: #4ade80; --ok-soft: #123a2c; --bad: #fb7185; --bad-soft: #3d1a33; --star: #fde047; --hl: #3b3478; color-scheme: dark; }
+html[data-kid="oleg"] body { background: radial-gradient(circle at 15% 8%, #6d2fc255, transparent 42%), radial-gradient(circle at 90% 30%, #0ea5e955, transparent 46%), radial-gradient(circle at 30% 95%, #ec489933, transparent 40%), linear-gradient(170deg, #060820 0%, #1a1055 50%, #0a2a5c 100%); background-attachment: fixed; }
+html[data-kid="oleg"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .6; animation: spctw 5s ease-in-out infinite alternate;
+  background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #fff, transparent), radial-gradient(2px 2px at 160px 70px, #cfe6ff, transparent), radial-gradient(1px 1px at 240px 180px, #fff, transparent), radial-gradient(1.4px 1.4px at 60px 200px, #ffe9a8, transparent); background-size: 280px 230px; }
+@keyframes spctw { from { opacity: .35; } to { opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] body::before { animation: none; } }
+html[data-kid="oleg"] .top { background: rgba(8, 10, 38, .82); backdrop-filter: blur(8px); border-bottom-color: #2d3376; }
+html[data-kid="oleg"] h1 { text-shadow: 0 0 20px #22d3ee66; }
+html[data-kid="oleg"] .card { border-color: #333a8a; box-shadow: 0 0 0 1px #ffffff08 inset, 0 6px 22px #0006; }
+html[data-kid="oleg"] .btn { background: linear-gradient(90deg, #8b5cf6, #22d3ee); color: #fff; box-shadow: 0 0 16px #22d3ee55; text-shadow: 0 1px 2px #0005; }
+html[data-kid="oleg"] .btn.ghost { background: #232a66; color: #7ee7f9; box-shadow: none; border: 1px solid #3b4396; text-shadow: none; }
+html[data-kid="oleg"] .progress { background: #232a66; } html[data-kid="oleg"] .progress i { background: linear-gradient(90deg, #8b5cf6, #22d3ee); box-shadow: 0 0 10px #22d3ee; }
+html[data-kid="oleg"] .tabbar { background: rgba(10, 12, 44, .92); backdrop-filter: blur(8px); border-top-color: #2d3376; }
+html[data-kid="oleg"] #theme-btn { display: none; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f); font-size: 17px; line-height: 1.5; }
@@ -217,7 +248,7 @@ details summary { cursor: pointer; font-weight: 800; }
 </style>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("kids-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
-<div class="top"><div class="top-in"><b>🚀 English · Игорь</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
+<div class="top"><div class="top-in"><b>English · Игорь</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
 <main class="wrap">
   <div class="hero">
     <h1 id="hello"></h1>
@@ -1048,7 +1079,7 @@ if (typeof document !== "undefined" && DATA) {
     const SZ = 25, ST = Math.ceil(Ls.length / SZ), cs = Math.min(ST - 1, Math.floor(nd / SZ)), dn = nd - cs * SZ, EM = ["🌱", "🐣", "🚲", "🚀", "🏔️", "🌊", "🎯", "🎸", "🛡️", "🧭", "🔭", "⚓", "🏆", "🌟"];
     $("pbar").style.width = Math.min(100, Math.round(100 * dn / SZ)) + "%";
     const dots = Array.from({ length: ST }, (_, i) => `<span title="Этап ${i + 1}" style="display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 3px 3px 0;border:2px solid var(--accent);background:${i < cs ? "var(--accent)" : i === cs ? `linear-gradient(90deg,var(--accent) ${Math.round(100 * dn / SZ)}%,transparent ${Math.round(100 * dn / SZ)}%)` : "transparent"};opacity:${i > cs ? .45 : 1}"></span>`).join("");
-    $("ptext").innerHTML = `<b>${EM[cs % EM.length]} Этап ${cs + 1} из ${ST}</b> · пройдено ${dn} из ${SZ} уроков${dn >= SZ ? " 🎉" : ` · осталось ${SZ - dn}`}<br><span class="muted">Всего пройдено: ${nd}</span>`;
+    $("ptext").innerHTML = `<b>${C.key === "oleg-" ? EM[cs % EM.length] + " " : ""}Этап ${cs + 1} из ${ST}</b> · пройдено ${dn} из ${SZ} уроков${dn >= SZ ? " 🎉" : ` · осталось ${SZ - dn}`}<br><span class="muted">Всего пройдено: ${nd}</span>`;
     $("weeks").innerHTML = Array.from({ length: C.weeks }, (_, i) => i + 1).map(w => {
       const ws = Ls.filter(L => L.w === w), tt = C.mode === "kid" ? `${ws[0].topics[0].emoji || ""} ${ws[0].topics[0].t}` : `${ws[0].topics[0].t} · ${ws[1].topics[0].t}`;
       return `<div><div class="wk-h">Неделя ${w} <span>${esc(tt)}</span></div><div class="days">${ws.map(L => `<button type="button" data-l="${L.n}" class="${done[L.n] ? "done" : ""}" aria-pressed="${L.n === cur}">${L.n}${done[L.n] ? "✓" : ""}</button>`).join("")}</div></div>`;
