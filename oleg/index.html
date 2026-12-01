@@ -338,7 +338,7 @@ details summary { cursor: pointer; font-weight: 800; }
 @media (prefers-reduced-motion:reduce){#lusha.in svg{animation:none}}
 </style>
 <script>if(document.documentElement.dataset.kid==="oleg"){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&family=Rubik:wght@700;800&display=swap";document.head.appendChild(l)}</script>
-<script>try{document.documentElement.dataset.theme=/[?&#]hev/.test(location.href)?"hev":(localStorage.getItem("kids-theme")||"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
+<script>try{document.documentElement.dataset.theme=/[?&#]hev/.test(location.href)?"hev":(function(){var v=localStorage.getItem("kids-theme")||"light";return v==="dark"&&document.documentElement.dataset.kid==="igor"?"light":v})()}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
 <div class="top"><div class="top-in"><b><i class="emb-crown"></i>English · Олег</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
 <main class="wrap">
@@ -1953,12 +1953,12 @@ if (typeof document !== "undefined" && DATA) {
   (async () => { try { if (window.claude && window.claude.use) { const [t, d, smp] = await Promise.all([window.claude.use("tts"), window.claude.use("dictation"), window.claude.use("sample")]); if (t) TTS = t; if (d) DICT = d; if (smp) SAMPLE = smp; if (t || d) show(); } } catch (e) {} })();
 }
 </script>
-<script>(function(){const b=document.getElementById("theme-btn");if(!b)return;const root=document.documentElement,TH=root.dataset.kid==="igor"?["light","dark","hev"]:["light","dark"],ICN=/*THEMEICONS*/{light:"🌙",dark:"☀️",hev:"☀️"}/*END*/;
+<script>(function(){const b=document.getElementById("theme-btn");if(!b)return;const root=document.documentElement,TH=root.dataset.kid==="igor"?["light","hev"]:["light","dark"],ICN=/*THEMEICONS*/{light:"🌙",dark:"☀️",hev:"☀️"}/*END*/;
 const draw=t=>{b.innerHTML=ICN[t]||"";b.title=t==="light"?"Theme: light":t==="dark"?"Theme: dark":"Theme: HEV"};
 draw(root.dataset.theme||"light");
 b.onclick=()=>{const n=TH[(TH.indexOf(root.dataset.theme)+1)%TH.length];root.dataset.theme=n;draw(n);try{localStorage.setItem("kids-theme",n)}catch(e){}};
 /* подсказка Игорю: попробовать тему HEV (один раз, пока не заметит) */
-try{if(root.dataset.kid==="igor"&&root.dataset.theme!=="hev"&&!localStorage.getItem("igor-hevhint")){setTimeout(()=>{if(document.getElementById("hev-hint"))return;const h=document.createElement("button");h.type="button";h.id="hev-hint";h.textContent="Mum asks: try the 3 themes and pick your favourite — tap";document.body.appendChild(h);b.classList.add("pulse");
+try{if(root.dataset.kid==="igor"&&root.dataset.theme!=="hev"&&!localStorage.getItem("igor-hevhint")){setTimeout(()=>{if(document.getElementById("hev-hint"))return;const h=document.createElement("button");h.type="button";h.id="hev-hint";h.textContent="Mum asks: try both themes and pick your favourite — tap";document.body.appendChild(h);b.classList.add("pulse");
 const off=()=>{h.remove();b.classList.remove("pulse");try{localStorage.setItem("igor-hevhint","1")}catch(e){}};let to=setTimeout(off,15000);const NM={light:"Light",dark:"Dark",hev:"HEV"};
 h.onclick=()=>{clearTimeout(to);const n=TH[(TH.indexOf(root.dataset.theme)+1)%TH.length];root.dataset.theme=n;draw(n);try{localStorage.setItem("kids-theme",n)}catch(e){}h.textContent="Theme: "+NM[n]+" — tap for the next one";to=setTimeout(off,15000)};b.addEventListener("click",()=>{clearTimeout(to);off()},{once:true})},2500)}}catch(e){}})()</script></body>
 </html>
