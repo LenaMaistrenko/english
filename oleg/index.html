@@ -666,6 +666,7 @@ if (typeof document !== "undefined" && DATA) {
   }
   /* Олена 2026-12-01: драка — ОДИН раз, завтра (2 декабря 2026), посмотреть реакцию детей. Потом выключено, пока Олена не скажет. */
   const WF_DAY = "2026-12-02";
+  if (MASCOT && /[?&#]fight/.test(location.href)) setTimeout(pigFight, 2500);   // предпросмотр для мамы: ссылка с ?fight
   if (MASCOT) setInterval(() => { const l = $("lesson"); if (advNow() === WF_DAY && store.get("wfday", "") !== WF_DAY && document.visibilityState === "visible" && l && l.offsetParent && !document.querySelector("#wf-s,#lusha,.modal,[role=dialog]") && !($("mascot") && $("mascot").classList.contains("talk")) && Date.now() - wfLast > 90e3 && Math.random() < .5) { store.set("wfday", WF_DAY); pigFight(); } }, 20000);
   /* --- Альф и Дашка выглядывают у заданий (Олена 2026-11-30) --- */
   const PETS = [
