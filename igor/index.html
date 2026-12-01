@@ -67,6 +67,16 @@ html[data-kid="oleg"] .stepbar .st-prog i { background: linear-gradient(90deg, #
 html[data-kid="oleg"] .emblem .emb-boom { filter: drop-shadow(3px 3px 0 #ff2d95) drop-shadow(0 0 10px #00e5ff); }
 html[data-kid="oleg"] .emb-crown { filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 8px #ffe600aa); }
 html[data-kid="oleg"] #theme-btn { display: none; }
+html[data-kid="oleg"] .tabbar button { color: #fff; font-size: .86rem; font-weight: 800; text-shadow: 1px 1px 0 #000, 0 0 6px #000; }
+html[data-kid="oleg"] .tabbar button[aria-current="page"] { color: #111; text-shadow: none; }
+html[data-kid="oleg"] .tabbar button span { filter: drop-shadow(1px 1px 0 #000); }
+html[data-kid="oleg"] .top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 36px; margin-top: 2px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='36'%3E%3Cg%3E%3Crect x='14' y='0' width='6' height='18' rx='3' fill='%23ff2d95'/%3E%3Ccircle cx='17' cy='21' r='4.6' fill='%23ff2d95'/%3E%3Crect x='66' y='0' width='5' height='28' rx='2.5' fill='%23ffe600'/%3E%3Ccircle cx='68.5' cy='30' r='4' fill='%23ffe600'/%3E%3Crect x='118' y='0' width='6' height='12' rx='3' fill='%2300e5ff'/%3E%3Ccircle cx='121' cy='15' r='4.4' fill='%2300e5ff'/%3E%3Crect x='165' y='0' width='5' height='22' rx='2.5' fill='%23ff2d95'/%3E%3Ccircle cx='167.5' cy='25' r='4' fill='%23ff2d95'/%3E%3Crect x='190' y='0' width='4' height='9' rx='2' fill='%23ffe600'/%3E%3Ccircle cx='192' cy='11' r='3' fill='%23ffe600'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0 / 200px 36px; filter: drop-shadow(1px 2px 0 #000); }
+html[data-kid="oleg"] .card { position: relative; }
+html[data-kid="oleg"] body { overflow-x: clip; }
+html[data-kid="oleg"] .card::after { content: ""; position: absolute; right: -16px; top: -18px; width: 52px; height: 52px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23ff2d95'%3E%3Ccircle cx='40' cy='40' r='15'/%3E%3Ccircle cx='22' cy='30' r='8'/%3E%3Ccircle cx='58' cy='26' r='7'/%3E%3Ccircle cx='54' cy='58' r='9'/%3E%3Ccircle cx='26' cy='56' r='6'/%3E%3Ccircle cx='40' cy='12' r='4'/%3E%3Ccircle cx='68' cy='44' r='4'/%3E%3Ccircle cx='10' cy='42' r='3'/%3E%3Ccircle cx='42' cy='70' r='3.5'/%3E%3Ccircle cx='70' cy='12' r='2.5'/%3E%3Ccircle cx='8' cy='12' r='2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(var(--sr, 0deg)); filter: hue-rotate(var(--sh, 0deg)) drop-shadow(1px 1px 0 #000); }
+html[data-kid="oleg"] .card:nth-of-type(3n+2)::after { --sh: 130deg; --sr: 70deg; left: -16px; right: auto; }
+html[data-kid="oleg"] .card:nth-of-type(3n)::after { --sh: 260deg; --sr: 140deg; top: auto; bottom: -18px; }
+html[data-kid="oleg"] .card.finish::after, html[data-kid="oleg"] .card.rule::after { display: none; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -327,8 +337,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(DATA.cfg.key + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(DATA.cfg.key + k, JSON.stringify(v)); const at = { cur: "cur-at", outfit: "outfit-at", "kl-food": "kl-at", "kl-fed": "kl-at" }[k]; if (at) localStorage.setItem(DATA.cfg.key + at, JSON.stringify(Date.now())); } catch (e) {} if (this.onset) this.onset(k); },
 };
+const localDay = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
 /*SYNC-CORE*/
-const SYNC_KEYS = ["memory", "letter", "adv", "cur", "cur-at", "done", "stars", "stats", "wrong", "fixed", "boss", "stories", "outfit", "outfit-at", "kl-food", "kl-fed", "kl-at", "last"];
+const SYNC_KEYS = ["newday", "memory", "letter", "adv", "cur", "cur-at", "done", "stars", "stats", "wrong", "fixed", "boss", "stories", "outfit", "outfit-at", "kl-food", "kl-fed", "kl-at", "last"];
 /* объединение прогресса двух устройств: ничего пройденного не теряется. first — первое подключение устройства */
 function syncMerge(a, b, first) {
   a = a || {}; b = b || {};
@@ -347,6 +358,7 @@ function syncMerge(a, b, first) {
   both("adv", (x, y) => ({ paid: union(x.paid || {}, y.paid || {}, (p, q) => p < q ? p : q), open: union(x.open || {}, y.open || {}, p => p) }));
   const newer = (atKey, keys, fallback) => { const ta = a[atKey] || 0, tb = b[atKey] || 0; keys.forEach(k => both(k, (x, y) => !first && ta && tb ? (tb > ta ? y : x) : fallback(x, y, ta, tb))); both(atKey, Math.max); };
   both("last", (x, y) => y.t > x.t ? y : x);
+  both("newday", (x, y) => { const k = s => s.split("-").map(Number); const a = k(x), b = k(y); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i] ? x : y; return x; });
   newer("cur-at", ["cur"], (x, y) => Math.max(x, y));
   newer("outfit-at", ["outfit"], (x, y, ta, tb) => tb > ta ? y : x);
   newer("kl-at", ["kl-food"], (x, y) => Math.max(x, y));
@@ -601,6 +613,16 @@ if (typeof document !== "undefined" && DATA) {
     else if (kind === "hungry") { for (let i = 0; i < 3; i++) wheek(t + i * .28, .24, 1600, 2700, .13); }
     else if (kind === "lusha") { wheek(t, .12, 1800, 2400, .06); }
   }
+  /* звук баллончика: щелчки шарика + шипение (Олег 2026-12-01), только на кнопках в приложении Олега */
+  function sprayCan() {
+    if (klMuted()) return; const a = ac(); if (!a) return; const t = a.currentTime + .01;
+    [0, .07].forEach((d, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = "square"; o.frequency.value = i ? 760 : 620; g.gain.setValueAtTime(.05, t + d); g.gain.exponentialRampToValueAtTime(.0005, t + d + .04); o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + .05); });
+    const n = Math.floor(a.sampleRate * .4), buf = a.createBuffer(1, n, a.sampleRate), ch = buf.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    const s = a.createBufferSource(), bp = a.createBiquadFilter(), hp = a.createBiquadFilter(), g = a.createGain(); s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 6000; bp.Q.value = .7; hp.type = "highpass"; hp.frequency.value = 3000;
+    g.gain.setValueAtTime(0, t + .14); g.gain.linearRampToValueAtTime(.15, t + .17); g.gain.setValueAtTime(.15, t + .3); g.gain.exponentialRampToValueAtTime(.001, t + .52);
+    s.connect(bp); bp.connect(hp); hp.connect(g); g.connect(a.destination); s.start(t + .14); s.stop(t + .56);
+  }
+  if (document.documentElement.dataset.kid === "oleg") document.addEventListener("click", e => { if (e.target.closest(".btn, .tabbar button, .opts button, .stepbar button")) sprayCan(); }, true);
   function klSay(text) {
     if (klMuted()) return;
     if (TTS && !TTS_OFF) { TTS.speak(text, { language: "en", rate: 1.15, voice: "glassy" }).catch(() => {}); return; }   // на claude.ai — голос Claude (слышно и на ноутбуке)
@@ -1471,6 +1493,15 @@ if (typeof document !== "undefined" && DATA) {
   function show() {
     if (typeof LIVE !== "undefined" && LIVE) LIVE.stop();
     const L = buildLessons()[cur - 1]; if (!L) return; LS = { ok: 0, bad: 0, said: [], n: L.n };
+    /* Олена 2026-12-01: не больше одного НОВОГО урока в день (ссылка с ?unlock — для мамы) */
+    if (!/[?&#]unlock/.test(location.href) && !done[L.n]) {
+      const nd = store.get("newday", null), lk = store.get("last", null), today0 = localDay();
+      if (nd ? nd === today0 : (lk && new Date(lk.t).toDateString() === new Date().toDateString())) {
+        document.body.classList.remove("stepping");
+        $("lesson").innerHTML = `<div class="card stack" style="text-align:center;margin-top:28px"><div style="font-size:3.2rem">🌙</div><b style="font-size:1.3rem">До завтра!</b></div>`;
+        return;
+      }
+    }
     const tps = L.topics, s = [];
     let k = 0; const H = t => `<h2>${++k}. ${t}</h2>`;
     s.push(`<h1 style="margin-top:28px">Урок ${L.n} ${C.mode === "kid" ? tps[0].emoji || "" : ""}</h1>`);
@@ -1532,7 +1563,7 @@ if (typeof document !== "undefined" && DATA) {
     if (L.cloze) $("g-cloze").querySelectorAll(".q").forEach(qe => qe.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       const g = $("cz-" + qe.dataset.gap); if (g) g.textContent = L.cloze.gaps[+qe.dataset.gap - 1][0];
     })));
-    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); advPaid(L.n); addStar(5); } { const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); } if (first) { cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
+    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); store.set("newday", localDay()); advPaid(L.n); addStar(5); } { const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); } if (first) { cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     const p = $("prev"); if (p) p.onclick = () => { cur--; store.set("cur", cur); header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     stepInit(L);
   }
