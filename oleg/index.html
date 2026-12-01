@@ -202,7 +202,7 @@ details summary { cursor: pointer; font-weight: 800; }
 #wf-s.in{bottom:86px}
 #wf-s .pig{position:absolute;bottom:14px;width:72px;transition:left .5s ease-in-out}#wf-s .pig svg{width:100%;height:auto;display:block}
 #wf-s .pig.l{left:62px}#wf-s .pig.r{left:166px}#wf-s .pig.l svg{transform:scaleX(-1)}
-#wf-s .house{position:absolute;bottom:10px;font-size:1.9rem}#wf-s .house.l{left:4px}#wf-s .house.r{right:4px}
+#wf-s .house{position:absolute;bottom:10px;width:50px}#wf-s .house svg{width:100%;display:block}#wf-s .house.l{left:4px}#wf-s .house.r{right:4px}
 #wf-s .bot{position:absolute;top:4px;left:130px;width:34px;transition:left 1s ease-in-out,top 1s ease-in-out;transform-origin:50% 0}
 #wf-s .bot.shake{animation:wfshake .22s linear infinite}@keyframes wfshake{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 #wf-s .pig.pull{animation:wfpull .25s linear infinite}@keyframes wfpull{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
@@ -646,7 +646,7 @@ if (typeof document !== "undefined" && DATA) {
     if ($("wf-s") || $("lusha")) return; wfLast = Date.now();
     const BOT = `<svg viewBox="0 0 40 96" aria-label="Поилка"><rect x="14" y="0" width="12" height="9" rx="2" fill="#8d96a3"/><path d="M10 9h20v7c4 3 4 10 4 16v40c0 5-3 8-8 8H14c-5 0-8-3-8-8V32c0-6 0-13 4-16z" fill="#dff1ff" stroke="#6aa6d6" stroke-width="2"/><path d="M7 46h26v26c0 5-3 8-8 8H15c-5 0-8-3-8-8z" fill="#7fc3f2" opacity=".85"/><rect x="17" y="80" width="6" height="12" fill="#b9c0cb" stroke="#7d8591"/><circle cx="20" cy="93" r="3.4" fill="#e6eaf0" stroke="#7d8591"/></svg>`;
     const s = document.createElement("div"); s.id = "wf-s"; s.setAttribute("aria-hidden", "true");
-    s.innerHTML = `<div class="house l">🏠</div><div class="house r">🏠</div><div class="bot">${BOT}</div><div class="pig l">${KLUSHA}</div><div class="pig r">${LUSHA()}</div><div class="wsay l"></div><div class="wsay r"></div>`;
+    s.innerHTML = `<div class="house l"><svg viewBox="0 0 60 44" aria-hidden="true"><path d="M3 42C3 8 57 8 57 42z" fill="#c98f55" stroke="#8a5a2b" stroke-width="2.5"/><path d="M12 30C20 20 40 20 48 30M9 36C18 25 42 25 51 36" stroke="#a8713c" stroke-width="1.6" fill="none"/><path d="M21 42C21 26 39 26 39 42z" fill="#3b2412"/></svg></div><div class="house r"><svg viewBox="0 0 60 44" aria-hidden="true"><path d="M3 42C3 8 57 8 57 42z" fill="#c98f55" stroke="#8a5a2b" stroke-width="2.5"/><path d="M12 30C20 20 40 20 48 30M9 36C18 25 42 25 51 36" stroke="#a8713c" stroke-width="1.6" fill="none"/><path d="M21 42C21 26 39 26 39 42z" fill="#3b2412"/></svg></div><div class="bot">${BOT}</div><div class="pig l">${KLUSHA}</div><div class="pig r">${LUSHA()}</div><div class="wsay l"></div><div class="wsay r"></div>`;
     document.body.appendChild(s);
     const q = c => s.querySelector(c), bot = q(".bot"), pl = q(".pig.l"), pr = q(".pig.r"), sl = q(".wsay.l"), sr = q(".wsay.r"), win = Math.random() < .5 ? "l" : "r", W = Math.min(300, innerWidth - 16);
     const talk = (el, t) => { el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 1500); };
