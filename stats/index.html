@@ -8,17 +8,27 @@ pre{white-space:pre-wrap;font:inherit;margin:6px 0 0}.muted{color:#777;font-size
 input{width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid #ccc;border-radius:10px;margin:8px 0}
 button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:#f06a12;color:#fff;cursor:pointer;margin-right:8px}
 button.ghost{background:#eee;color:#222}
+.today{margin:8px 0;padding:10px 12px;border-radius:10px;font-weight:700;font-size:1.05rem}.today.ok{background:#e3f6e3}.today.mid{background:#fff2c7}.today.no{background:#fde4e4}
 </style></head><body><main><h1>📊 Статистика английского</h1><div id="box"></div></main>
 <script>
 const REPO="LenaMaistrenko/english-progress",TK="english-sync-token",$=i=>document.getElementById(i);
 const get=()=>{try{return localStorage.getItem(TK)||""}catch(e){return""}},set=v=>{try{v?localStorage.setItem(TK,v):localStorage.removeItem(TK)}catch(e){}};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+/* занимался ли сегодня и во сколько закончил урок */
+function today(j){
+  const now=new Date(),same=t=>t&&new Date(t).toDateString()===now.toDateString(),L=j.data&&j.data.last,
+    hm=t=>new Date(t).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"}),day=t=>new Date(t).toLocaleDateString("ru",{day:"numeric",month:"long"});
+  if(L&&same(L.t))return["ok","✅ Сегодня занимался — урок закончен в "+hm(L.t)];
+  const before=L&&L.t?" Последний законченный урок: "+day(L.t)+" в "+hm(L.t)+".":"";
+  if(same(j.updated))return["mid","🟡 Сегодня заходил ("+hm(j.updated)+"), но урок не закончен."+before];
+  return["no","❌ Сегодня не занимался."+before];
+}
 async function card(file,name){
   const d=document.createElement("div");d.className="card";const b=document.createElement("b");b.textContent=name;const p=document.createElement("pre");d.append(b,p);
   try{const r=await fetch(`https://api.github.com/repos/${REPO}/contents/progress/${file}.json`,{headers:{Authorization:"Bearer "+get(),Accept:"application/vnd.github+json"},cache:"no-store"});
     if(r.status===404)p.textContent="Пока нет данных: открой урок на устройстве с включённой синхронизацией.";
     else if(!r.ok)p.textContent="⚠ Ключ не подходит или закончился.";
-    else{const j=JSON.parse(dec((await r.json()).content));p.textContent=j.summary;const s=document.createElement("div");s.className="muted";s.textContent="Обновлено: "+new Date(j.updated).toLocaleString("ru");d.append(s);
+    else{const j=JSON.parse(dec((await r.json()).content));p.textContent=j.summary;if(file!=="lena"){const [c,t]=today(j),w=document.createElement("div");w.className="today "+c;w.textContent=t;b.after(w);}const s=document.createElement("div");s.className="muted";s.textContent="Обновлено: "+new Date(j.updated).toLocaleString("ru");d.append(s);
       const L=j.data&&j.data.letter&&j.data.letter.full;if(L&&L.t){const h=document.createElement("b"),q=document.createElement("pre");h.textContent="✉️ Письмо";h.style.display="block";h.style.marginTop="10px";q.textContent=L.t;d.append(h,q);}
       const M=j.data&&j.data.memory&&j.data.memory.full;if(M&&M.t){const h=document.createElement("b"),q=document.createElement("pre");h.textContent="📷 Воспоминания";h.style.display="block";h.style.marginTop="10px";q.textContent=M.t;d.append(h,q);}}
   }catch(e){p.textContent="⚠ Нет связи."}

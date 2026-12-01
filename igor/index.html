@@ -1440,7 +1440,7 @@ if (typeof document !== "undefined" && DATA) {
     if (L.cloze) $("g-cloze").querySelectorAll(".q").forEach(qe => qe.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
       const g = $("cz-" + qe.dataset.gap); if (g) g.textContent = L.cloze.gaps[+qe.dataset.gap - 1][0];
     })));
-    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); advPaid(L.n); addStar(5); const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
+    $("fin").onclick = () => { const first = !done[L.n]; if (first) { done[L.n] = 1; store.set("done", done); advPaid(L.n); addStar(5); } { const rp = report(), cut = rp.indexOf("\n\n📝"), sd = rp.indexOf("\n🗣"), from = cut >= 0 ? cut : sd; store.set("last", { t: Date.now(), text: `🏁 Последний урок: ${L.n}` + (from >= 0 ? rp.slice(from) : "") }); } if (first) { cheer("done"); if (!MASCOT) confetti(); else { setTreats(treats() + 3); setTimeout(() => klBubble("Thank you! +3 🍎 for me! Yummy! 😋", 3000, "dance"), 3400); } sendReport(true); } if (cur < buildLessons().length) { cur++; store.set("cur", cur); } header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     const p = $("prev"); if (p) p.onclick = () => { cur--; store.set("cur", cur); header(); show(); $("lesson").scrollIntoView({ block: "start" }); };
     stepInit(L);
   }
@@ -1654,7 +1654,7 @@ if (typeof document !== "undefined" && DATA) {
       } catch (e) { dirty = true; say(e.status === 401 || e.status === 403 ? "⚠ Ключ не подходит или закончился — позови маму" : "⚠ Нет связи — сохраню позже"); }
       busy = false; if (again) { again = false; run(); }
     }
-    store.onset = k => { if (!SYNC_KEYS.includes(k) || k.endsWith("-at") || !ls.get(TK)) return; dirty = true; const at = Date.now() + (k === "done" ? 1500 : 15000); if (timer && due <= at) return; clearTimeout(timer); due = at; timer = setTimeout(() => { timer = 0; run(); }, at - Date.now()); };
+    store.onset = k => { if (!SYNC_KEYS.includes(k) || k.endsWith("-at") || !ls.get(TK)) return; dirty = true; const at = Date.now() + (k === "done" || k === "last" ? 1500 : 15000); if (timer && due <= at) return; clearTimeout(timer); due = at; timer = setTimeout(() => { timer = 0; run(); }, at - Date.now()); };
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); else if (dirty) { clearTimeout(timer); timer = 0; run(); } });
     window.addEventListener("online", () => run());
     function panel() {
