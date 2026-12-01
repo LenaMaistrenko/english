@@ -37,37 +37,35 @@ html[data-kid="igor"] .btn.ghost { background: transparent; color: var(--accent)
 html[data-kid="igor"] .progress { height: 6px; border-radius: 3px; } html[data-kid="igor"] .progress i { background: #111; border-radius: 3px; }
 html[data-kid="igor"][data-theme="dark"] .progress i { background: #f3f4f6; }
 html[data-kid="igor"] .tabbar { border-top: 1px solid var(--line); } html[data-kid="igor"] .tabbar button[aria-current="page"] { background: transparent; color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); border-radius: 0; }
-html[data-kid="oleg"][data-theme] { --bg: #070a22; --card: #171a45; --fg: #f2f3ff; --muted: #aab0e0; --line: #2d3376; --accent: #22d3ee; --accent-soft: #232a66; --accent-fg: #06122b;
-  --ok: #4ade80; --ok-soft: #123a2c; --bad: #fb7185; --bad-soft: #3d1a33; --star: #fde047; --hl: #3b3478; color-scheme: dark; }
-html[data-kid="oleg"] body { background: radial-gradient(circle at 15% 8%, #6d2fc255, transparent 42%), radial-gradient(circle at 90% 30%, #0ea5e955, transparent 46%), radial-gradient(circle at 30% 95%, #ec489933, transparent 40%), linear-gradient(170deg, #060820 0%, #1a1055 50%, #0a2a5c 100%); background-attachment: fixed; }
-html[data-kid="oleg"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .6; animation: spctw 5s ease-in-out infinite alternate;
-  background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 120px, #fff, transparent), radial-gradient(2px 2px at 160px 70px, #cfe6ff, transparent), radial-gradient(1px 1px at 240px 180px, #fff, transparent), radial-gradient(1.4px 1.4px at 60px 200px, #ffe9a8, transparent); background-size: 280px 230px; }
-@keyframes spctw { from { opacity: .35; } to { opacity: .8; } }
-@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] body::before { animation: none; } }
-html[data-kid="oleg"] .top { background: rgba(8, 10, 38, .82); backdrop-filter: blur(8px); border-bottom-color: #2d3376; }
-html[data-kid="oleg"] h1 { text-shadow: 0 0 20px #22d3ee66; }
-html[data-kid="oleg"] .card { border-color: #333a8a; box-shadow: 0 0 0 1px #ffffff08 inset, 0 6px 22px #0006; }
-html[data-kid="oleg"] .btn { background: linear-gradient(90deg, #8b5cf6, #22d3ee); color: #fff; box-shadow: 0 0 16px #22d3ee55; text-shadow: 0 1px 2px #0005; }
-html[data-kid="oleg"] .btn.ghost { background: #232a66; color: #7ee7f9; box-shadow: none; border: 1px solid #3b4396; text-shadow: none; }
-html[data-kid="oleg"] .progress { background: #232a66; } html[data-kid="oleg"] .progress i { background: linear-gradient(90deg, #8b5cf6, #22d3ee); box-shadow: 0 0 10px #22d3ee; }
-html[data-kid="oleg"] .tabbar { background: rgba(10, 12, 44, .92); backdrop-filter: blur(8px); border-top-color: #2d3376; }
+html[data-kid="oleg"][data-theme] { --gf: "Rubik Spray Paint", "Rubik", system-ui, sans-serif; --bg: #120d26; --card: #1c1636; --fg: #ffffff; --muted: #cbc5ee; --line: #4d3f86; --accent: #ffe600; --accent-soft: #2f2160; --accent-fg: #111111;
+  --ok: #7cff3f; --ok-soft: #153a22; --bad: #ff4d8d; --bad-soft: #43142c; --star: #ffe600; --hl: #54308a; color-scheme: dark; }
+html[data-kid="oleg"] body { background: radial-gradient(circle at 8% 8%, #ff2d9577, transparent 42%), radial-gradient(circle at 92% 24%, #00e5ff66, transparent 46%), radial-gradient(circle at 28% 98%, #ffe60055, transparent 42%),
+  repeating-linear-gradient(0deg, #ffffff08 0 2px, transparent 2px 52px), repeating-linear-gradient(90deg, #00000044 0 2px, transparent 2px 104px), linear-gradient(170deg, #1a0b3a 0%, #34104f 42%, #0c2150 100%);
+  background-attachment: fixed; }
+html[data-kid="oleg"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .09; background: var(--tile) 0 0 / 460px 460px repeat; }
+html[data-kid="oleg"] h1, html[data-kid="oleg"] h2, html[data-kid="oleg"] .top b, html[data-kid="oleg"] .tabbar button, html[data-kid="oleg"] .btn, html[data-kid="oleg"] .wk-h { font-family: var(--gf); font-weight: 400; letter-spacing: .02em; }
+html[data-kid="oleg"] h1 { color: #fff; text-shadow: 3px 3px 0 #ff2d95, 6px 6px 0 #000, 0 0 22px #00e5ff99; }
+html[data-kid="oleg"] h2 { color: #ffe600; text-shadow: 2px 2px 0 #000, 0 0 12px #ff2d9599; }
+html[data-kid="oleg"] .top { background: #0a0716; border-bottom: 4px solid transparent; border-image: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff) 1; }
+html[data-kid="oleg"] .top b { color: #fff; text-shadow: 2px 2px 0 #ff2d95; }
+html[data-kid="oleg"] .stars { background: linear-gradient(90deg, #ffe600, #ff9d00); color: #111; border: 2px solid #000; border-radius: 8px; padding: 1px 10px; box-shadow: 2px 2px 0 #ff2d95; }
+html[data-kid="oleg"] .card { border: 3px solid #000; background: linear-gradient(160deg, #271b52, #170f33); box-shadow: 0 0 0 3px #00e5ff, 6px 6px 0 3px #ff2d95; border-radius: 14px; }
+html[data-kid="oleg"] .rule { border: 3px solid #000; background: linear-gradient(135deg, #ff2d9577, #7c3aed88 55%, #00e5ff66); box-shadow: 4px 4px 0 #000; }
+html[data-kid="oleg"] .btn { background: linear-gradient(90deg, #ffe600, #ff9d00 50%, #ff2d95); color: #111; border: 3px solid #000; border-radius: 12px; box-shadow: 4px 4px 0 #000; text-shadow: none; transform: rotate(-.8deg); transition: transform .12s, box-shadow .12s; }
+html[data-kid="oleg"] .btn:active { transform: translate(3px, 3px) rotate(0); box-shadow: 1px 1px 0 #000; }
+html[data-kid="oleg"] .btn.ghost { background: linear-gradient(90deg, #00e5ff26, #ff2d9526); color: #86f4ff; border: 3px solid #00e5ff; box-shadow: 4px 4px 0 #000; transform: rotate(.6deg); }
+html[data-kid="oleg"] .progress { height: 18px; background: #0a0716; border: 3px solid #000; border-radius: 10px; box-shadow: 0 0 0 2px #ffe600; }
+html[data-kid="oleg"] .progress i { border-radius: 0; background: repeating-linear-gradient(-45deg, #ffffff40 0 9px, transparent 9px 18px), linear-gradient(90deg, #ff2d95, #ffe600 55%, #00e5ff); background-size: 36px 36px, 100% 100%; animation: grfstripe 1.2s linear infinite; }
+@keyframes grfstripe { to { background-position: 36px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] .progress i { animation: none; } html[data-kid="oleg"] .btn { transition: none; } }
+html[data-kid="oleg"] .tabbar { background: #0a0716; border-top: 4px solid transparent; border-image: linear-gradient(90deg, #00e5ff, #ffe600, #ff2d95) 1; }
+html[data-kid="oleg"] .tabbar button { color: #cbc5ee; font-size: .66rem; }
+html[data-kid="oleg"] .tabbar button[aria-current="page"] { background: linear-gradient(135deg, #ffe600, #ff9d00); color: #111; border: 2px solid #000; box-shadow: 3px 3px 0 #ff2d95; border-radius: 10px; }
+html[data-kid="oleg"] .stepbar { background: #0a0716; border-top: 4px solid transparent; border-image: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff) 1; }
+html[data-kid="oleg"] .stepbar .st-prog i { background: linear-gradient(90deg, #ff2d95, #ffe600, #00e5ff); }
+html[data-kid="oleg"] .emblem .emb-boom { filter: drop-shadow(3px 3px 0 #ff2d95) drop-shadow(0 0 10px #00e5ff); }
+html[data-kid="oleg"] .emb-crown { filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 8px #ffe600aa); }
 html[data-kid="oleg"] #theme-btn { display: none; }
-html[data-kid="oleg"] body { background: radial-gradient(circle at 12% 6%, #7c3aed77, transparent 44%), radial-gradient(circle at 92% 26%, #06b6d466, transparent 48%), radial-gradient(circle at 25% 96%, #ec489955, transparent 42%), linear-gradient(170deg, #060820 0%, #231067 38%, #0d3a8a 72%, #06324f 100%); background-size: auto, auto, auto, 100% 170%; background-attachment: fixed; animation: spcdrift 40s ease-in-out infinite alternate; }
-@keyframes spcdrift { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, -30px 20px, 20px -20px, 0 100%; } }
-@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] body { animation: none; } }
-html[data-kid="oleg"] .top { background: linear-gradient(90deg, rgba(76, 29, 149, .88), rgba(8, 24, 82, .9) 55%, rgba(6, 78, 110, .88)); border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #8b5cf6, #22d3ee, #ec4899) 1; }
-html[data-kid="oleg"] .card { border: 1.5px solid transparent; background: linear-gradient(160deg, #1d1f57, #14173f) padding-box, linear-gradient(135deg, #8b5cf6, #22d3ee 55%, #ec4899) border-box; }
-html[data-kid="oleg"] .rule { border: 0; background: linear-gradient(135deg, #3b2399, #17407f 60%, #0e5a73); }
-html[data-kid="oleg"] .btn.ghost { border: 1.5px solid transparent; background: linear-gradient(#1b1f56, #1b1f56) padding-box, linear-gradient(90deg, #8b5cf6, #22d3ee) border-box; color: #8eeaff; }
-html[data-kid="oleg"] .tabbar { background: linear-gradient(180deg, rgba(20, 16, 70, .94), rgba(6, 12, 46, .97)); border-top: 2px solid transparent; border-image: linear-gradient(90deg, #ec4899, #8b5cf6, #22d3ee) 1; }
-html[data-kid="oleg"] .tabbar button[aria-current="page"] { background: linear-gradient(135deg, #7c3aed55, #06b6d455); color: #fff; box-shadow: 0 0 14px #22d3ee55; }
-html[data-kid="oleg"] .stars { background: linear-gradient(90deg, #f59e0b33, #ec489933); padding: 2px 10px; border-radius: 99px; text-shadow: 0 0 8px #fde04799; }
-html[data-kid="oleg"] .progress i { background: linear-gradient(90deg, #ec4899, #8b5cf6 40%, #22d3ee); background-size: 200% 100%; animation: spcflow 4s linear infinite; }
-@keyframes spcflow { to { background-position: 200% 0; } }
-@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] .progress i { animation: none; } }
-html[data-kid="oleg"] h2 { text-shadow: 0 0 14px #8b5cf688; }
-html[data-kid="oleg"] .stepbar { background: linear-gradient(180deg, #1b1560, #0a0f3c); }
-html[data-kid="oleg"] .btn { background: linear-gradient(90deg, #ec4899, #8b5cf6 45%, #22d3ee); background-size: 150% 100%; box-shadow: 0 0 18px #8b5cf688, 0 0 28px #22d3ee44; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -264,6 +262,7 @@ details summary { cursor: pointer; font-weight: 800; }
 #lusha.in svg{animation:tremble .18s linear .8s infinite}@keyframes tremble{0%,100%{transform:scaleX(-1) translateX(0)}50%{transform:scaleX(-1) translateX(3px)}}
 @media (prefers-reduced-motion:reduce){#lusha.in svg{animation:none}}
 </style>
+<script>if(document.documentElement.dataset.kid==="oleg"){var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Rubik+Spray+Paint&display=swap";document.head.appendChild(l)}</script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("kids-theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
 <div class="top"><div class="top-in"><b>English · Игорь</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
@@ -1795,7 +1794,7 @@ if (typeof document !== "undefined" && DATA) {
     const pick = (list, n) => sshuffle(list, rnd).filter(w => w && w[0] && w[1] && !seen.has(w[0]) && seen.add(w[0])).slice(0, n);
     const fresh = pick([wk, wk - 1, wk - 2].flatMap(per), 8), older = pick(Array.from({ length: Math.max(0, wk - 3) }, (_, i) => i + 1).flatMap(per), 4);
     const cards = sshuffle(fresh.concat(older), rnd).map(w => [w[0], w[1], kid ? w[2] || "" : ""]);
-    $("fc").innerHTML = `<div class="card"><b>🃏 Карточки</b><div class="small muted">Слова, которые ты уже учил. Скажи по-английски! Каждый раз — новые 12 карточек.</div></div><div id="fc-box"></div><div><button type="button" class="btn ghost" id="fc-new">🔀 Другие карточки</button></div>`;
+    $("fc").innerHTML = `<div id="fc-box"></div><div><button type="button" class="btn ghost" id="fc-new">🔀 Другие карточки</button></div>`;
     cardGame($("fc-box"), cards); $("fc-new").onclick = fcTab;
   }
   /* зверь дня: что умеет, звёзды, гардероб */
