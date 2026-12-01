@@ -21,6 +21,7 @@
   --bg: #15141b; --card: #1f1e27; --fg: #f1eff7; --muted: #a29fb3; --line: #33313f;
   --accent-soft: #172446; --ok: #4cc77f; --ok-soft: #173326; --bad: #f07070; --bad-soft: #3a1d1d; --hl: #3b3417; color-scheme: dark; }
 
+.emblem { display: none; }
 /* ===== персональные оформления (Олена 2026-12-01): Игорь — строгий, белый, чёрные и синие кнопки; Олег — космос ===== */
 html[data-kid="igor"][data-theme] { --f: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --bg: #ffffff; --card: #ffffff; --fg: #111827; --muted: #6b7280; --line: #e5e7eb; --accent: #1d4ed8; --accent-soft: #eef3ff; --accent-fg: #ffffff;
@@ -51,6 +52,23 @@ html[data-kid="oleg"] .btn.ghost { background: #232a66; color: #7ee7f9; box-shad
 html[data-kid="oleg"] .progress { background: #232a66; } html[data-kid="oleg"] .progress i { background: linear-gradient(90deg, #8b5cf6, #22d3ee); box-shadow: 0 0 10px #22d3ee; }
 html[data-kid="oleg"] .tabbar { background: rgba(10, 12, 44, .92); backdrop-filter: blur(8px); border-top-color: #2d3376; }
 html[data-kid="oleg"] #theme-btn { display: none; }
+html[data-kid="oleg"] body { background: radial-gradient(circle at 12% 6%, #7c3aed77, transparent 44%), radial-gradient(circle at 92% 26%, #06b6d466, transparent 48%), radial-gradient(circle at 25% 96%, #ec489955, transparent 42%), linear-gradient(170deg, #060820 0%, #231067 38%, #0d3a8a 72%, #06324f 100%); background-size: auto, auto, auto, 100% 170%; background-attachment: fixed; animation: spcdrift 40s ease-in-out infinite alternate; }
+@keyframes spcdrift { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, -30px 20px, 20px -20px, 0 100%; } }
+@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] body { animation: none; } }
+html[data-kid="oleg"] .top { background: linear-gradient(90deg, rgba(76, 29, 149, .88), rgba(8, 24, 82, .9) 55%, rgba(6, 78, 110, .88)); border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #8b5cf6, #22d3ee, #ec4899) 1; }
+html[data-kid="oleg"] .card { border: 1.5px solid transparent; background: linear-gradient(160deg, #1d1f57, #14173f) padding-box, linear-gradient(135deg, #8b5cf6, #22d3ee 55%, #ec4899) border-box; }
+html[data-kid="oleg"] .rule { border: 0; background: linear-gradient(135deg, #3b2399, #17407f 60%, #0e5a73); }
+html[data-kid="oleg"] .btn.ghost { border: 1.5px solid transparent; background: linear-gradient(#1b1f56, #1b1f56) padding-box, linear-gradient(90deg, #8b5cf6, #22d3ee) border-box; color: #8eeaff; }
+html[data-kid="oleg"] .tabbar { background: linear-gradient(180deg, rgba(20, 16, 70, .94), rgba(6, 12, 46, .97)); border-top: 2px solid transparent; border-image: linear-gradient(90deg, #ec4899, #8b5cf6, #22d3ee) 1; }
+html[data-kid="oleg"] .tabbar button[aria-current="page"] { background: linear-gradient(135deg, #7c3aed55, #06b6d455); color: #fff; box-shadow: 0 0 14px #22d3ee55; }
+html[data-kid="oleg"] .stars { background: linear-gradient(90deg, #f59e0b33, #ec489933); padding: 2px 10px; border-radius: 99px; text-shadow: 0 0 8px #fde04799; }
+html[data-kid="oleg"] .progress i { background: linear-gradient(90deg, #ec4899, #8b5cf6 40%, #22d3ee); background-size: 200% 100%; animation: spcflow 4s linear infinite; }
+@keyframes spcflow { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-kid="oleg"] .progress i { animation: none; } }
+html[data-kid="oleg"] h2 { text-shadow: 0 0 14px #8b5cf688; }
+html[data-kid="oleg"] .stepbar { background: linear-gradient(180deg, #1b1560, #0a0f3c); }
+html[data-kid="oleg"] .btn { background: linear-gradient(90deg, #ec4899, #8b5cf6 45%, #22d3ee); background-size: 150% 100%; box-shadow: 0 0 18px #8b5cf688, 0 0 28px #22d3ee44; }
+
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f); font-size: 17px; line-height: 1.5; }
@@ -251,6 +269,7 @@ details summary { cursor: pointer; font-weight: 800; }
 <div class="top"><div class="top-in"><b>English · Игорь</b><span style="display:flex;gap:8px;align-items:center"><button type="button" id="theme-btn" title="Светлая / тёмная тема" style="border:0;background:none;font-size:1.2rem;cursor:pointer;padding:2px 4px">🌙</button><span class="stars" id="stars">⭐ 0</span></span></div></div>
 <main class="wrap">
   <div class="hero">
+    <div class="emblem" aria-hidden="true"><i class="emb-crown"></i><i class="emb-boom"></i></div>
     <h1 id="hello"></h1>
     <div class="progress" aria-hidden="true"><i id="pbar" style="width:0%"></i></div>
     <p class="small muted" id="ptext"></p>
