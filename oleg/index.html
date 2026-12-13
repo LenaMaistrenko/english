@@ -1578,10 +1578,18 @@ if (typeof document !== "undefined" && DATA) {
       if (MASCOT) { setTimeout(() => { klBubble("Zzz… Lessons start at nine! ⏰", 6000, "hop"); klSay("Too early! Lessons start at nine o'clock!"); }, 700); }
       return;
     }
-    /* Олена 2026-12-01: не больше одного НОВОГО урока в день (ссылка с ?unlock — для мамы) */
+    /* Олена 2026-12-01: не больше одного НОВОГО урока в день (ссылка с ?unlock — для мамы).
+       Олена 2026-12-13: пропущенные дни с 1 декабря можно доделать — новых уроков с 1.12 не больше, чем прошло дней, и не больше 3 за день */
     if (!/[?&#]unlock/.test(location.href) && !done[L.n]) {
-      const nd = store.get("newday", null), lk = store.get("last", null), today0 = localDay();
-      if (nd ? nd === today0 : (lk && new Date(lk.t).toDateString() === new Date().toDateString())) {
+      const dd = store.get("days", {}), now0 = new Date(), today0 = localDay(), CU0 = new Date(2026, 11, 1);
+      const sinceDays = Math.floor((new Date(now0.getFullYear(), now0.getMonth(), now0.getDate()) - CU0) / 864e5) + 1;
+      const per = {}, nk = k => k.split("-").map(Number).join("-");
+      Object.keys(dd).forEach(k => { per[nk(k)] = (dd[k] && dd[k].n) || 0; });
+      const pd = {}; Object.values(advGet().paid).forEach(t => { const k = nk(t); pd[k] = (pd[k] || 0) + 1; });
+      Object.keys(pd).forEach(k => { per[k] = Math.max(per[k] || 0, pd[k]); });
+      const madeSince = Object.keys(per).filter(k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d) >= CU0; }).reduce((a, k) => a + per[k], 0);
+      const madeToday = per[nk(today0)] || 0;
+      if (sinceDays < 1 ? madeToday >= 1 : (madeSince >= sinceDays || madeToday >= 3)) {
         document.body.classList.remove("stepping");
         $("lesson").innerHTML = `<div class="card stack" style="text-align:center;margin-top:28px"><div style="font-size:3.2rem">🌙</div><b style="font-size:1.3rem">До завтра!</b></div>`;
         return;
